@@ -513,6 +513,18 @@ textarea:focus-visible {
 /* Test plein écran : les notifications repassent en haut de l'écran */
 .app:has(.tpane.open.fullscreen) #notifs { position: fixed; z-index: 100; top: max(10px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
   width: min(94vw, 540px); }
+/* Vrai plein écran : seul le contenu du panneau reste visible, les notifications y sont déplacées (en bas, pour ne pas couvrir les boutons) */
+.tpane.fullscreen #notifs {
+  position: fixed;
+  z-index: 100;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(94vw, 540px);
+  min-height: 0;
+  pointer-events: none;
+}
+.tpane.fullscreen #notifs .notif { pointer-events: auto; }
 .notif.in { opacity: 1; transform: none; }
 .notif.ok { border-left-color: var(--ok); } .notif.warn { border-left-color: var(--warn); } .notif.err { border-left-color: var(--err); }
 .nmsg {
@@ -1321,19 +1333,23 @@ input[type=search].bw-in {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
+/* En-tête flottant et transparent : plus de ruban, seul le bouton X reste visible par-dessus l'aperçu */
 .tpane.open.fullscreen .ph {
-  position: relative !important;
-  inset: auto !important;
+  position: absolute !important;
+  inset: max(8px, env(safe-area-inset-top)) 8px auto auto !important;
   z-index: 20 !important;
-  flex: 0 0 auto;
-  min-height: 64px;
+  width: auto !important;
+  min-height: 0 !important;
   display: flex !important;
   align-items: center;
   justify-content: flex-end;
   gap: 10px;
-  padding: 8px 16px !important;
+  padding: 0 !important;
   margin: 0 !important;
-  background: var(--bg, #05070b);
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  pointer-events: none;
 }
 .tpane.open.fullscreen .ph h2 { display: none; }
 .tpane.open.fullscreen .ph .iconbtn {
@@ -1359,8 +1375,10 @@ input[type=search].bw-in {
 }
 .tpane.open.fullscreen .ph #t-x {
   color: var(--err) !important;
-  background: rgba(255, 107, 122, .16) !important;
-  border: 1px solid rgba(255, 107, 122, .6) !important;
+  background: rgba(10, 6, 8, .55) !important;
+  border: 1px solid rgba(255, 107, 122, .7) !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .45) !important;
+  pointer-events: auto !important;
 }
 .tpane.open.fullscreen .ph #t-x::after {
   content: none !important;
@@ -1370,14 +1388,24 @@ input[type=search].bw-in {
   z-index: 1;
   flex: 1 1 auto;
   min-height: 0;
+  padding: 0 !important;
   overflow: hidden;
 }
 .tpane.open.fullscreen #tframe {
   display: block;
   width: 100%;
   height: 100%;
+  margin: 0;
   border: 0;
+  border-radius: 0;
 }
+/* Vrai plein écran : seul l'aperçu reste visible (statut, erreurs et boutons réapparaissent à la sortie) */
+.tpane.open.fullscreen #tstatus,
+.tpane.open.fullscreen #terrs,
+.tpane.open.fullscreen .row { display: none !important; }
+/* Vrai plein écran du navigateur : plus aucune marge, donc plus de bande noire */
+.tpane.open.fullscreen:fullscreen { padding: 0 !important; }
+.tpane.open.fullscreen:-webkit-full-screen { padding: 0 !important; }
 /* Test immersif : plein écran sans aucune bordure (comme dans la PWA réelle) */
 .tpane.open.fullscreen.immersive { border: 0; border-radius: 0; box-shadow: none; padding: 0; background: #000;
   -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -4788,16 +4816,58 @@ function stopTest() {
   testListener = null;
   $('tframe').srcdoc = '';
 }
+/* Plein écran réel (API Fullscreen) ; si le navigateur le refuse (iPhone, pas de geste), l'affichage plein écran CSS reste en place */
 function enterFs() {
   const pane = $('tdlg');
   if (!pane) return;
   pane.classList.add('open', 'fullscreen');
+  fsMoveNotifs(true);
+  const req = pane.requestFullscreen || pane.webkitRequestFullscreen;
+  if (!req || document.fullscreenElement || document.webkitFullscreenElement) return;
+  try {
+    const p = req.call(pane);
+    if (p && p.then) p.then(() => { fsReal = true; }).catch(() => { fsReal = false; });
+    else fsReal = true;
+  } catch (e) { fsReal = false; }
 }
 function exitFs() {
   const pane = $('tdlg');
   if (!pane) return;
+  fsReal = false;
   pane.classList.remove('fullscreen');
+  fsMoveNotifs(false);
+  const ex = document.exitFullscreen || document.webkitExitFullscreen;
+  if (ex && (document.fullscreenElement || document.webkitFullscreenElement)) {
+    try {
+      const p = ex.call(document);
+      if (p && p.catch) p.catch(() => { });
+    } catch (e) { /* sortie impossible */ }
+  }
 }
+/* fsReal : le vrai plein écran est actif ; fsNotifHome : place d'origine des notifications pendant le plein écran */
+let fsReal = false, fsNotifHome = null;
+/* En vrai plein écran, seul le panneau est visible : on y déplace les notifications, puis on les remet à leur place */
+function fsMoveNotifs(on) {
+  const box = $('notifs'), pane = $('tdlg');
+  if (!box || !pane) return;
+  if (on) {
+    if (box.parentNode === pane) return;
+    fsNotifHome = { parent: box.parentNode, next: box.nextSibling };
+    pane.appendChild(box);
+  } else if (fsNotifHome) {
+    const h = fsNotifHome;
+    fsNotifHome = null;
+    h.parent.insertBefore(box, h.next && h.next.parentNode === h.parent ? h.next : null);
+  }
+}
+/* Sortie du vrai plein écran par le système (retour, Échap) : l'aperçu repasse à l'affichage normal */
+function fsChange() {
+  const real = document.fullscreenElement || document.webkitFullscreenElement;
+  const pane = $('tdlg');
+  if (!real && fsReal && pane && pane.classList.contains('fullscreen')) exitFs();
+}
+document.addEventListener('fullscreenchange', fsChange);
+document.addEventListener('webkitfullscreenchange', fsChange);
 
 function runTest(auto) {
   const text = $('src').value;
@@ -4973,7 +5043,8 @@ $('dlg-x').onclick = () => closeOv('dlg');
 $('t-x').addEventListener('click', () => {
   const pane = $('tdlg');
   if (!pane) return;
-  pane.classList.remove('fullscreen', 'open');
+  exitFs();
+  pane.classList.remove('open');
 });
   $('t-fs').onclick = () => {
     const pane = $('tdlg');
@@ -4981,7 +5052,7 @@ $('t-x').addEventListener('click', () => {
     else enterFs();
   };
 /* On supprime les lignes qui faisaient planter le script ($('t-exit')...) */
-document.querySelectorAll('.ov').forEach(ov => ov.addEventListener('click', e => { if (e.target === ov) { $('tdlg').classList.remove('fullscreen'); closeOv(ov.id); } }));
+document.querySelectorAll('.ov').forEach(ov => ov.addEventListener('click', e => { if (e.target === ov) { exitFs(); closeOv(ov.id); } }));
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
     if (isOpen('tdlg') && $('tdlg').classList.contains('fullscreen')) {
