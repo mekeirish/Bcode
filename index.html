@@ -1383,6 +1383,8 @@ input[type=search].bw-in {
 .tpane.open.fullscreen .ph #t-x::after {
   content: none !important;
 }
+/* Le doigt déplace le bouton sans faire défiler la page */
+.tpane.open.fullscreen .ph #t-x { touch-action: none !important; cursor: grab; }
 .tpane.open.fullscreen .pb {
   position: relative;
   z-index: 1;
@@ -1461,7 +1463,6 @@ input[type=search].bw-in {
 <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./splash-1242x2208.png">
 <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="./splash-750x1334.png">
 <link rel="apple-touch-startup-image" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="./splash-640x1136.png">
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <meta property="og:title" content="B5">
 <meta name="twitter:title" content="B5">
 <meta name="application-name" content="B5">
@@ -1818,7 +1819,7 @@ input[type=search].bw-in {
   <div class="pb">
     <div id="tstatus" class="status"></div>
     <div id="terrs"></div>
-    <iframe id="tframe" sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups"></iframe>
+<iframe id="tframe" sandbox="allow-scripts allow-forms allow-modals allow-popups"></iframe>
     <div class="row">
       <button class="sm" id="t-rerun">↻ Relancer</button>
       <button class="sm primary" id="t-copy">Copier l'erreur pour l'IA</button>
@@ -4764,7 +4765,41 @@ function download(name, text) {
 /* ---------- Test d'exécution ---------- */
 let testErrors = [], testListener = null;
 
-const PROBE = '<script>(function(){var P=function(o){try{parent.postMessage({blocsProbe:o},"*")}catch(e){}};' +
+/* Exécutée DANS l'aperçu de test (copiée en texte dans PROBE) : l'aperçu n'a plus accès à l'origine de Bcode,
+   donc il ne peut plus lire le token GitHub. localStorage et sessionStorage y sont simulés en mémoire,
+   pour que les applis testées continuent de fonctionner (sans conservation entre deux tests). */
+function probeStorageShim() {
+  var make = function () {
+    var d = {};
+    var has = function (k) { return Object.prototype.hasOwnProperty.call(d, k); };
+    var api = {
+      getItem: function (k) { k = String(k); return has(k) ? d[k] : null; },
+      setItem: function (k, v) { d[String(k)] = String(v); },
+      removeItem: function (k) { delete d[String(k)]; },
+      clear: function () { d = {}; },
+      key: function (i) { var ks = Object.keys(d); return i >= 0 && i < ks.length ? ks[i] : null; }
+    };
+    return new Proxy(api, {
+      get: function (t, p) {
+        if (p === 'length') return Object.keys(d).length;
+        if (p in t) return t[p];
+        return typeof p === 'string' && has(p) ? d[p] : undefined;
+      },
+      set: function (t, p, v) { d[String(p)] = String(v); return true; },
+      deleteProperty: function (t, p) { delete d[p]; return true; },
+      has: function (t, p) { return p in t || has(p); },
+      ownKeys: function () { return Object.keys(d); },
+      getOwnPropertyDescriptor: function (t, p) {
+        return has(p) ? { value: d[p], writable: true, enumerable: true, configurable: true } : undefined;
+      }
+    });
+  };
+  ['localStorage', 'sessionStorage'].forEach(function (n) {
+    var store = make();
+    try { Object.defineProperty(window, n, { configurable: true, get: function () { return store; } }); } catch (e) { /* non remplaçable */ }
+  });
+}
+const PROBE = '<script>(' + probeStorageShim.toString() + ')();(function(){var P=function(o){try{parent.postMessage({blocsProbe:o},"*")}catch(e){}};' +
   'window.addEventListener("error",function(e){P({m:String(e.message),l:e.lineno})});' +
   'window.addEventListener("unhandledrejection",function(e){var r=e.reason;P({m:String(r&&r.message?r.message:r),l:0})});' +
   'var ce=console.error;console.error=function(){P({m:Array.prototype.map.call(arguments,function(a){return a&&a.message?a.message:String(a)}).join(" "),l:0});ce.apply(console,arguments)}})();<\/script>';
@@ -4844,6 +4879,71 @@ function exitFs() {
     } catch (e) { /* sortie impossible */ }
   }
 }
+/* Bouton X du plein écran déplaçable au doigt : position mémorisée (en proportion de l'écran) */
+const TX_POS_KEY = 'blocs.tx.pos';
+let txDrag = null, txMoved = false;
+/* Place le bouton X à sa position mémorisée pendant le plein écran, et le remet à sa place d'origine ensuite */
+function txPosApply() {
+  const pane = $('tdlg');
+  const ph = pane && pane.querySelector('.ph');
+  if (!ph) return;
+  const props = ['left', 'top', 'right', 'bottom'];
+  if (!pane.classList.contains('fullscreen')) { props.forEach(p => ph.style.removeProperty(p)); return; }
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(TX_POS_KEY) || 'null'); } catch (e) { s = null; }
+  if (!s || typeof s.x !== 'number' || typeof s.y !== 'number') return;
+  txPlace(ph, s.x * window.innerWidth, s.y * window.innerHeight);
+}
+/* Positionne l'en-tête flottant (gardé entièrement dans l'écran) */
+function txPlace(ph, left, top) {
+  const w = ph.offsetWidth || 50, h = ph.offsetHeight || 50;
+  const l = Math.max(4, Math.min(window.innerWidth - w - 4, left));
+  const t = Math.max(4, Math.min(window.innerHeight - h - 4, top));
+  ph.style.setProperty('left', l + 'px', 'important');
+  ph.style.setProperty('top', t + 'px', 'important');
+  ph.style.setProperty('right', 'auto', 'important');
+  ph.style.setProperty('bottom', 'auto', 'important');
+  return { l, t };
+}
+$('t-x').addEventListener('pointerdown', e => {
+  const pane = $('tdlg'), ph = pane.querySelector('.ph');
+  if (!pane.classList.contains('fullscreen') || !ph) return;
+  const r = ph.getBoundingClientRect();
+  txDrag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, l: r.left, t: r.top, moved: false, pos: null };
+  try { $('t-x').setPointerCapture(e.pointerId); } catch (err) { /* capture indisponible */ }
+});
+$('t-x').addEventListener('pointermove', e => {
+  if (!txDrag || e.pointerId !== txDrag.id) return;
+  const dx = e.clientX - txDrag.sx, dy = e.clientY - txDrag.sy;
+  if (!txDrag.moved) {
+    if (Math.hypot(dx, dy) < 8) return;
+    txDrag.moved = true;
+    buzz(8);
+  }
+  e.preventDefault();
+  txDrag.pos = txPlace($('tdlg').querySelector('.ph'), txDrag.l + dx, txDrag.t + dy);
+});
+['pointerup', 'pointercancel'].forEach(ev => $('t-x').addEventListener(ev, e => {
+  if (!txDrag || e.pointerId !== txDrag.id) return;
+  if (txDrag.moved && txDrag.pos) {
+    txMoved = true;
+    setTimeout(() => { txMoved = false; }, 350);
+    try {
+      localStorage.setItem(TX_POS_KEY, JSON.stringify({ x: txDrag.pos.l / window.innerWidth, y: txDrag.pos.t / window.innerHeight }));
+    } catch (err) { /* stockage indisponible */ }
+  }
+  txDrag = null;
+}));
+/* Après un déplacement du bouton X, le clic qui suit ne doit pas fermer l'aperçu */
+document.addEventListener('click', e => {
+  if (txMoved && e.target.closest && e.target.closest('#t-x')) {
+    txMoved = false;
+    e.stopImmediatePropagation();
+    e.preventDefault();
+  }
+}, true);
+new MutationObserver(txPosApply).observe($('tdlg'), { attributes: true, attributeFilter: ['class'] });
+window.addEventListener('resize', txPosApply);
 /* fsReal : le vrai plein écran est actif ; fsNotifHome : place d'origine des notifications pendant le plein écran */
 let fsReal = false, fsNotifHome = null;
 /* En vrai plein écran, seul le panneau est visible : on y déplace les notifications, puis on les remet à leur place */
