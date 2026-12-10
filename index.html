@@ -265,6 +265,46 @@ body {
 }
 .lvl select { flex: 1; min-width: 0; height: 36px; border: 0; background: transparent; color: var(--text); font: inherit; font-weight: 600; outline: 0; }
 .lvl select option { background: #12161f; }
+/* Ligne du haut : le nombre de découpage rétrécit, le bouton GitHub s'intercale entre lui et « Vider » */
+.meta #stats { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+.meta .lvl { flex: 0 0 auto; min-width: 46px; justify-content: center; padding: 0 12px; }
+/* Bouton GitHub : se remplit de liquide vert pendant l'envoi et l'attente de GitHub Pages */
+.iconbtn.gh { position: relative; overflow: hidden; flex: 0 0 44px; width: 44px; padding: 0; isolation: isolate; }
+.gh .gh-mark { position: relative; z-index: 2; width: 22px; height: 22px; fill: currentColor; stroke: none; transition: color .3s; }
+.gh .gh-ok { position: relative; z-index: 2; display: none; color: #052e16; stroke-width: 3; }
+.gh.done .gh-mark { display: none; }
+.gh.done .gh-ok { display: block; }
+.gh.busy .gh-mark, .gh.fail .gh-mark { color: #fff; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .5)); }
+.gh .gh-dot { position: absolute; z-index: 3; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; display: none;
+  background: #4ade80; box-shadow: 0 0 6px #4ade80; }
+.gh.linked .gh-dot { display: block; }
+.gh.busy, .gh.done { border-color: rgba(74, 222, 128, .6); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 0 16px rgba(74, 222, 128, .3); }
+.gh.fail { border-color: rgba(251, 113, 133, .7); }
+.gh.done { animation: ghpop .45s ease-out; }
+.gh-liq { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: calc(var(--fill, 0) * 1%); opacity: 0; pointer-events: none;
+  background: linear-gradient(180deg, #4ade80 0%, #22c55e 45%, #15803d 100%);
+  transition: height .7s cubic-bezier(.25, .8, .3, 1), opacity .35s; }
+.gh.busy .gh-liq, .gh.done .gh-liq, .gh.fail .gh-liq { opacity: 1; }
+.gh-liq::before, .gh-liq::after { content: ""; position: absolute; left: 0; right: 0; height: 8px; background-repeat: repeat-x; background-size: 22px 8px; }
+.gh-liq::before { top: -6px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 8'%3E%3Cpath d='M0 4C5.5 0 5.5 0 11 4S16.5 8 22 4V8H0Z' fill='%234ade80'/%3E%3C/svg%3E");
+  animation: ghwave 1.1s linear infinite; }
+.gh-liq::after { top: -4px; opacity: .6; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 8'%3E%3Cpath d='M0 4C5.5 0 5.5 0 11 4S16.5 8 22 4V8H0Z' fill='%2386efac'/%3E%3C/svg%3E");
+  animation: ghwave2 1.7s linear infinite; }
+.gh.fail .gh-liq { background: linear-gradient(180deg, #fb7185, #be123c); }
+.gh.fail .gh-liq::before, .gh.fail .gh-liq::after { display: none; }
+@keyframes ghwave { to { background-position-x: 22px; } }
+@keyframes ghwave2 { to { background-position-x: -22px; } }
+@keyframes ghpop { 0% { transform: scale(1); } 40% { transform: scale(1.14); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .gh-liq::before, .gh-liq::after { animation: none; } }
+.gh-search { margin: 0 0 8px; }
+.gh-search input[type=search] { font-size: 16px; }
+/* Bouton « site GitHub Pages » : terne tant que le projet n'est lié à aucun dépôt */
+.iconbtn.ghp { flex: 0 0 44px; width: 44px; padding: 0; opacity: .55; transition: opacity .2s, color .2s, transform .12s, border-color .18s, box-shadow .18s; }
+.iconbtn.ghp.linked { opacity: 1; color: #86efac; }
+.iconbtn.ghp.busy { opacity: 1; color: #4ade80; }
+.iconbtn.ghp.busy .ic { animation: ghspin 1s linear infinite; }
+@keyframes ghspin { to { transform: rotate(360deg); } }
+.psel-nm small { display: block; margin-top: 2px; font: 11px var(--mono); color: var(--dim); font-weight: 400; }
 .center {
   display: flex;
   justify-content: center;
@@ -1522,6 +1562,15 @@ input[type=search].bw-in {
 <div class="meta">
   <div class="glass chip" id="stats"></div>
 <button class="glass lvl" id="b-level-open" type="button" style="text-align:left;cursor:pointer"><span id="level-lbl">Découpage : </span><b id="level-cur">2</b></button>
+<button class="iconbtn gh" id="b-github" type="button" aria-label="Mettre à jour GitHub Pages" title="GitHub : choisir un dépôt">
+  <span class="gh-liq" aria-hidden="true"></span>
+  <svg class="gh-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+  <svg class="ic gh-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+  <span class="gh-dot" aria-hidden="true"></span>
+</button>
+<button class="iconbtn ghp" id="b-ghpages" type="button" aria-label="Ouvrir le site GitHub Pages" title="Ouvrir le site GitHub Pages">
+  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z"/></svg>
+</button>
   <button class="iconbtn" id="b-clear" aria-label="Vider le code"><svg class="ic"><use href="#i-trash"/></svg></button>
 </div>
 <div class="toggles">
@@ -1908,6 +1957,20 @@ input[type=search].bw-in {
     <div class="pb">
       <div class="note">Profondeur de découpage des blocs (1 = gros blocs, 4 = très fin).</div>
       <div id="lvlist" class="psel-list"></div>
+    </div>
+  </div>
+</div>
+<div class="ov" id="ghdlg">
+  <div class="panel">
+    <div class="ph"><h2>Dépôt GitHub Pages</h2><button class="iconbtn" id="ghdlg-x" aria-label="Fermer"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div class="pb">
+      <div class="note" id="gh-note"></div>
+      <div class="gh-search"><input type="search" id="gh-q" placeholder="Filtrer les dépôts…" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <div id="gh-list" class="psel-list"></div>
+      <div class="row">
+        <button class="sm" id="gh-reload">↻ Recharger</button>
+        <button class="sm" id="gh-unlink">Délier ce projet</button>
+      </div>
     </div>
   </div>
 </div>
@@ -5984,6 +6047,395 @@ function renderLevelSel() {
     (n === cur ? '<span class="psel-badge">actif</span>' : '') +
     '</div>').join('');
 }
+/* Liaison projet Bcode → dépôt GitHub Pages : { idProjet: { owner, name } } */
+const GH_PAGES_KEY = 'blocs.gh.pages';
+let ghBusy = false, ghLP = false, ghLPTimer = null, ghDrainT = null, ghRepos = null, ghLoadId = 0;
+const ghSleep = ms => new Promise(r => setTimeout(r, ms));
+function ghLinkGet(id) {
+  try {
+    const m = JSON.parse(localStorage.getItem(GH_PAGES_KEY) || '{}') || {};
+    const l = m[id];
+    return l && l.owner && l.name ? l : null;
+  } catch (e) { return null; }
+}
+function ghLinkSet(id, link) {
+  try {
+    const m = JSON.parse(localStorage.getItem(GH_PAGES_KEY) || '{}') || {};
+    if (link) m[id] = { owner: link.owner, name: link.name }; else delete m[id];
+    localStorage.setItem(GH_PAGES_KEY, JSON.stringify(m));
+  } catch (e) { /* stockage indisponible */ }
+}
+/* Adresse GitHub Pages usuelle d'un dépôt (site utilisateur « nom.github.io » ou site de projet) */
+function ghPagesUrlGuess(link) {
+  const o = link.owner.toLowerCase();
+  return link.name.toLowerCase() === o + '.github.io' ? 'https://' + o + '.github.io/' : 'https://' + o + '.github.io/' + link.name + '/';
+}
+/* Adresses réelles connues (domaine personnalisé compris), par dépôt */
+function ghPagesUrlCache(link, url) {
+  const k = 'blocs.gh.pageurl';
+  try {
+    const m = JSON.parse(localStorage.getItem(k) || '{}') || {};
+    const id = link.owner + '/' + link.name;
+    if (url === undefined) return m[id] || '';
+    m[id] = url;
+    localStorage.setItem(k, JSON.stringify(m));
+  } catch (e) { /* stockage indisponible */ }
+  return '';
+}
+/* Ouvre le site GitHub Pages du dépôt lié. L'onglet est ouvert tout de suite (sinon le navigateur bloque la fenêtre), puis dirigé vers l'adresse exacte donnée par GitHub. */
+async function ghOpenSite() {
+  const link = ghLinkGet(projects.cur);
+  if (!link) {
+    notify('Aucun dépôt lié à ce projet : choisis-en un.', { kind: 'warn', ms: 3500 });
+    openGhDlg();
+    return;
+  }
+  const known = ghPagesUrlCache(link);
+  if (known) { window.open(known, '_blank', 'noopener'); return; }
+  const w = window.open('', '_blank');
+  if (w) { try { w.opener = null; } catch (e) { /* ignoré */ } }
+  const btn = $('b-ghpages');
+  btn.classList.add('busy');
+  let url = ghPagesUrlGuess(link);
+  try {
+    if (cloudToken.get()) {
+      const r = await ghReq('GET', '/repos/' + link.owner + '/' + link.name + '/pages');
+      if (r.status === 404) {
+        if (w) w.close();
+        notify('GitHub Pages n\'est pas activé sur ' + link.owner + '/' + link.name + ' : touche le bouton GitHub pour l\'activer.', { kind: 'warn', ms: 6000 });
+        return;
+      }
+      if (r.data && r.data.html_url) { url = r.data.html_url; ghPagesUrlCache(link, url); }
+    }
+  } catch (e) { /* adresse usuelle utilisée */ }
+  finally { btn.classList.remove('busy'); }
+  if (w) w.location.href = url;
+  else window.open(url, '_blank', 'noopener');
+}
+$('b-ghpages').addEventListener('click', ghOpenSite);
+/* Point vert et infobulle : le projet actif est-il lié à un dépôt ? */
+function ghSyncBtn() {
+  const b = $('b-github');
+  if (!b) return;
+  const l = ghLinkGet(projects.cur);
+  b.classList.toggle('linked', !!l);
+  b.title = l ? 'Mettre à jour ' + l.owner + '/' + l.name + ' (appui long : changer de dépôt)' : 'GitHub : choisir un dépôt';
+  b.setAttribute('aria-label', b.title);
+  const p = $('b-ghpages');
+  if (p) {
+    p.classList.toggle('linked', !!l);
+    p.title = l ? 'Ouvrir le site ' + (ghPagesUrlCache(l) || ghPagesUrlGuess(l)).replace(/^https?:\/\//, '') : 'Ouvrir le site GitHub Pages (choisis d\'abord un dépôt)';
+    p.setAttribute('aria-label', p.title);
+  }
+}
+/* Appel à l'API GitHub avec le token Bcode. 404 renvoyé sans erreur ; les autres échecs lèvent un message clair. */
+async function ghReq(method, path, body) {
+  const token = cloudToken.get();
+  if (!token) throw new Error('Aucun token GitHub enregistré.');
+  const ctl = new AbortController();
+  const tm = setTimeout(() => ctl.abort(), 30000);
+  try {
+    const opts = {
+      method: method,
+      headers: { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + token, 'X-GitHub-Api-Version': '2022-11-28' },
+      cache: 'no-store',
+      signal: ctl.signal
+    };
+    if (body !== undefined) { opts.body = JSON.stringify(body); opts.headers['Content-Type'] = 'application/json'; }
+    const res = await fetch(CLOUD_REPO.api + path, opts);
+    let data = null;
+    try { data = res.status === 204 ? null : await res.json(); } catch (e) { /* réponse non JSON */ }
+    if (!res.ok && res.status !== 404) {
+      let msg = (data && data.message) || ('GitHub HTTP ' + res.status);
+      if (res.status === 401) msg = 'Token GitHub invalide ou expiré.';
+      else if (res.status === 403) msg = 'Accès refusé par GitHub (' + msg + ') : le token doit avoir le droit « Contents » en écriture sur ce dépôt.';
+      const err = new Error(msg);
+      err.status = res.status;
+      throw err;
+    }
+    return { ok: res.ok, status: res.status, data: data };
+  } catch (e) {
+    if (e.name === 'AbortError') throw new Error('GitHub ne répond pas (délai dépassé).');
+    if (e instanceof TypeError) throw new Error('Réseau indisponible : impossible de joindre GitHub.');
+    throw e;
+  } finally {
+    clearTimeout(tm);
+  }
+}
+/* Tous les dépôts du compte où le token peut écrire (archivés exclus), les plus récents d'abord */
+async function ghListRepos() {
+  const all = [];
+  for (let page = 1; page <= 6; page++) {
+    const r = await ghReq('GET', '/user/repos?per_page=100&sort=pushed&affiliation=owner,collaborator,organization_member&page=' + page);
+    const arr = Array.isArray(r.data) ? r.data : [];
+    arr.forEach(x => {
+      if (x.archived || (x.permissions && x.permissions.push === false)) return;
+      all.push({ owner: x.owner.login, name: x.name, priv: !!x.private, pages: !!x.has_pages });
+    });
+    if (arr.length < 100) break;
+  }
+  return all;
+}
+function renderGhDlg() {
+  const box = $('gh-list');
+  const cur = ghLinkGet(projects.cur);
+  const q = $('gh-q').value.trim().toLowerCase();
+  $('gh-unlink').style.display = cur ? '' : 'none';
+  if (!ghRepos) return;
+  const list = ghRepos.filter(r => !q || (r.owner + '/' + r.name).toLowerCase().includes(q));
+  if (!list.length) {
+    box.innerHTML = '<div class="empty">' + (ghRepos.length ? 'Aucun dépôt ne correspond.' : 'Aucun dépôt accessible avec ce token.') + '</div>';
+    return;
+  }
+  box.innerHTML = list.map(r => {
+    const on = cur && cur.owner === r.owner && cur.name === r.name;
+    return '<div class="psel-item' + (on ? ' on' : '') + '" data-o="' + esc(r.owner) + '" data-n="' + esc(r.name) + '" role="button" tabindex="0">' +
+      '<span class="psel-nm">' + esc(r.name) + '<small>' + esc(r.owner) + '</small></span>' +
+      (r.pages ? '<span class="psel-badge">Pages</span>' : '') +
+      (r.priv ? '<span class="psel-badge">privé</span>' : '') +
+      (on ? '<span class="psel-badge">lié</span>' : '') + '</div>';
+  }).join('');
+}
+async function loadGhRepos() {
+  const my = ++ghLoadId;
+  ghRepos = null;
+  $('gh-list').innerHTML = '<div class="status">Chargement des dépôts…</div>';
+  try {
+    const list = await ghListRepos();
+    if (my !== ghLoadId) return;
+    ghRepos = list;
+    renderGhDlg();
+  } catch (e) {
+    if (my !== ghLoadId) return;
+    $('gh-list').innerHTML = '<div class="note err">' + esc(e.message) + '</div>';
+  }
+}
+function openGhDlg() {
+  if (!cloudToken.get()) {
+    notify('GitHub non connecté : ajoute ton token dans Projets.', {
+      kind: 'warn',
+      actions: [{ label: 'Connecter', fn: () => { renderCloudDialog(); openOv('clouddlg'); } }]
+    });
+    return;
+  }
+  const p = projects.list.find(x => x.id === projects.cur);
+  $('gh-note').textContent = 'Choisis le dépôt du projet « ' + (p ? p.name : '') + ' ». Ensuite, le bouton GitHub y envoie le code final dans index.html. Seuls les dépôts autorisés par ton token apparaissent.';
+  $('gh-q').value = '';
+  openOv('ghdlg');
+  if (ghRepos) renderGhDlg(); else loadGhRepos();
+}
+function ghFill(n) {
+  $('b-github').style.setProperty('--fill', String(Math.max(0, Math.min(100, Math.round(n)))));
+}
+function ghState(cls) {
+  const b = $('b-github');
+  b.classList.remove('busy', 'done', 'fail');
+  if (cls) b.classList.add(cls);
+}
+/* Le liquide redescend doucement, puis le bouton retrouve son état normal */
+function ghDrain(delay) {
+  clearTimeout(ghDrainT);
+  ghDrainT = setTimeout(() => {
+    ghFill(0);
+    ghDrainT = setTimeout(() => { if (!ghBusy) ghState(''); }, 800);
+  }, delay);
+}
+/* Le niveau monte vers « to » de plus en plus lentement tant que GitHub travaille */
+function ghCreep(from, to, tau, t0) {
+  ghFill(from + (to - from) * (1 - Math.exp(-(Date.now() - t0) / (tau * 1000))));
+}
+function ghDecode(b64) {
+  const bin = atob(b64.replace(/\s/g, ''));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder('utf-8').decode(bytes);
+}
+function ghEncode(text) {
+  const bytes = new TextEncoder().encode(text);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+/* Fichier actuel dans le dépôt : { sha, text } ou null s'il n'existe pas encore */
+async function ghGetIndex(repoPath, file, branch) {
+  const r = await ghReq('GET', repoPath + '/contents/' + file + '?ref=' + encodeURIComponent(branch));
+  if (r.status === 404 || !r.data) return null;
+  let b64 = r.data.content || '';
+  if (!b64 && r.data.sha && r.data.size > 0) {
+    /* Plus de 1 Mo : l'API « contents » ne renvoie pas le contenu, on passe par « blobs » */
+    const bl = await ghReq('GET', repoPath + '/git/blobs/' + r.data.sha);
+    b64 = (bl.data && bl.data.content) || '';
+  }
+  return { sha: r.data.sha, text: b64 ? ghDecode(b64) : '' };
+}
+/* Écrit le fichier (un seul nouvel essai si GitHub signale que le fichier a changé entre-temps) ; renvoie le sha du commit */
+async function ghPutIndex(repoPath, file, branch, code, sha) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const body = { message: 'Bcode : mise à jour de ' + file, content: ghEncode(code), branch: branch };
+    if (sha) body.sha = sha;
+    try {
+      const r = await ghReq('PUT', repoPath + '/contents/' + file, body);
+      return r.data.commit.sha;
+    } catch (e) {
+      if (attempt === 0 && (e.status === 409 || e.status === 422)) {
+        const cur = await ghGetIndex(repoPath, file, branch);
+        sha = cur ? cur.sha : null;
+        continue;
+      }
+      throw e;
+    }
+  }
+}
+/* Attend que GitHub Pages ait construit exactement ce commit (niveau 36 → 78) */
+async function ghWaitBuild(repoPath, commit) {
+  const t0 = Date.now();
+  let none = 0;
+  while (Date.now() - t0 < 240000) {
+    const r = await ghReq('GET', repoPath + '/pages/builds/latest');
+    const d = r.data;
+    if (r.ok && d) {
+      none = 0;
+      if (d.commit === commit) {
+        if (d.status === 'built') return;
+        if (d.status === 'errored') throw new Error('GitHub Pages a échoué : ' + ((d.error && d.error.message) || 'erreur de construction') + '.');
+      }
+    } else if (++none >= 6) {
+      return;
+    }
+    ghCreep(36, 78, 35, t0);
+    await ghSleep(2500);
+  }
+  throw new Error('La construction GitHub Pages dépasse 4 minutes : regarde l\'onglet Actions du dépôt.');
+}
+/* Attend que l'adresse publique serve exactement le nouveau code (niveau 78 → 98). Renvoie 'ok', 'timeout' ou 'blocked'. */
+async function ghWaitLive(url, code, maxMs) {
+  const norm = s => String(s).replace(/\r\n/g, '\n').trim();
+  const want = norm(code);
+  const t0 = Date.now();
+  let fails = 0;
+  while (Date.now() - t0 < maxMs) {
+    try {
+      const res = await fetch(url + (url.includes('?') ? '&' : '?') + 'bcode=' + Date.now(), { cache: 'no-store' });
+      fails = 0;
+      if (res.ok && norm(await res.text()) === want) return 'ok';
+    } catch (e) {
+      if (++fails >= 3) return 'blocked';
+    }
+    ghCreep(78, 98, 40, t0);
+    await ghSleep(3000);
+  }
+  return 'timeout';
+}
+async function ghEnablePages(link, branch) {
+  try {
+    const r = await ghReq('POST', '/repos/' + link.owner + '/' + link.name + '/pages', { source: { branch: branch, path: '/' } });
+    if (r.ok) notify('GitHub Pages activé : attends 1 à 2 minutes, puis retouche le bouton GitHub.', { kind: 'ok', ms: 7000 });
+    else notify('Impossible d\'activer GitHub Pages ici (Réglages › Pages du dépôt).', { kind: 'warn' });
+  } catch (e) {
+    notify('Activation de GitHub Pages impossible : ' + e.message, { kind: 'err', ms: 0 });
+  }
+}
+/* Bouton GitHub : envoie le code final dans index.html du dépôt lié, puis attend que l'adresse GitHub Pages serve la nouvelle version */
+async function ghPagesPush() {
+  if (ghBusy) return;
+  if (!cloudToken.get()) { openGhDlg(); return; }
+  const link = ghLinkGet(projects.cur);
+  if (!link) { openGhDlg(); return; }
+  const code = stripMarks($('src').value);
+  if (!code.trim()) { notify('Aucun code à envoyer', { kind: 'err' }); return; }
+  clearTimeout(ghDrainT);
+  ghBusy = true;
+  ghState('busy');
+  ghFill(6);
+  const repoPath = '/repos/' + link.owner + '/' + link.name;
+  const open = url => ({ label: 'Ouvrir', fn: () => window.open(url, '_blank', 'noopener') });
+  let ok = false;
+  try {
+    const rp = await ghReq('GET', repoPath);
+    if (rp.status === 404) throw new Error('Dépôt « ' + link.owner + '/' + link.name + ' » introuvable : relie-en un autre (appui long sur GitHub).');
+    if (rp.data.permissions && rp.data.permissions.push === false) throw new Error('Le token n\'a pas le droit d\'écrire dans ce dépôt.');
+    ghFill(12);
+    /* Où GitHub Pages lit le site : branche et dossier de la source (sinon branche par défaut, racine) */
+    const pg = await ghReq('GET', repoPath + '/pages');
+    const pagesOn = pg.status !== 404 && !!pg.data;
+    const src = pagesOn && pg.data.source ? pg.data.source : null;
+    const branch = (src && src.branch) || rp.data.default_branch || 'main';
+    const file = src && src.path === '/docs' ? 'docs/index.html' : 'index.html';
+    ghFill(18);
+    const cur = await ghGetIndex(repoPath, file, branch);
+    const same = !!cur && cur.text.replace(/\r\n/g, '\n') === code.replace(/\r\n/g, '\n');
+    let commit = '';
+    if (!same) {
+      ghFill(26);
+      commit = await ghPutIndex(repoPath, file, branch, code, cur ? cur.sha : null);
+    }
+    ghFill(36);
+    if (!pagesOn) {
+      ok = true;
+      ghFill(100);
+      ghState('done');
+      notify('Code envoyé dans ' + link.owner + '/' + link.name + ', mais GitHub Pages n\'est pas activé sur ce dépôt.', {
+        kind: 'warn', ms: 0,
+        actions: [{ label: 'Activer Pages', fn: () => ghEnablePages(link, branch) }]
+      });
+      return;
+    }
+    const url = pg.data.html_url || ('https://' + link.owner + '.github.io/' + link.name + '/');
+    if (!same && pg.data.build_type !== 'workflow') await ghWaitBuild(repoPath, commit);
+    ghFill(78);
+    const live = await ghWaitLive(url, code, same ? 15000 : 150000);
+    ghFill(100);
+    ghState('done');
+    ok = true;
+    buzz([18, 40, 18]);
+    if (live === 'ok') notify((same ? 'Déjà à jour' : 'Site mis à jour') + ' ✓ ' + url.replace(/^https?:\/\//, ''), { kind: 'ok', ms: 7000, actions: [open(url)] });
+    else if (live === 'blocked') notify('Code envoyé et construit ✓ (vérification directe de l\'adresse impossible).', { kind: 'ok', ms: 7000, actions: [open(url)] });
+    else notify('Code envoyé ✓ mais l\'adresse n\'affiche pas encore la nouvelle version (cache GitHub) : réessaie dans une minute.', { kind: 'warn', ms: 9000, actions: [open(url)] });
+  } catch (e) {
+    ghState('fail');
+    notify('GitHub : ' + e.message, { kind: 'err', ms: 0 });
+  } finally {
+    ghBusy = false;
+    ghDrain(ok ? 1800 : 1200);
+    ghSyncBtn();
+  }
+}
+/* Appui court : envoyer (ou choisir le dépôt la première fois). Appui long : changer de dépôt. */
+$('b-github').addEventListener('click', () => {
+  if (ghLP) return;
+  ghPagesPush();
+});
+$('b-github').addEventListener('pointerdown', () => {
+  ghLP = false;
+  clearTimeout(ghLPTimer);
+  ghLPTimer = setTimeout(() => { ghLP = true; buzz(20); openGhDlg(); }, 650);
+});
+['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => $('b-github').addEventListener(ev, () => {
+  clearTimeout(ghLPTimer);
+  if (ghLP) setTimeout(() => { ghLP = false; }, 60);
+}));
+$('b-github').addEventListener('contextmenu', e => e.preventDefault());
+$('gh-list').addEventListener('click', e => {
+  const it = e.target.closest('.psel-item');
+  if (!it) return;
+  const link = { owner: it.dataset.o, name: it.dataset.n };
+  ghLinkSet(projects.cur, link);
+  ghSyncBtn();
+  closeOv('ghdlg');
+  notify('Lié à ' + link.owner + '/' + link.name, { kind: 'ok', ms: 6000, actions: [{ label: 'Mettre à jour maintenant', fn: () => ghPagesPush() }] });
+});
+$('gh-q').addEventListener('input', renderGhDlg);
+$('gh-reload').onclick = loadGhRepos;
+$('gh-unlink').onclick = () => {
+  ghLinkSet(projects.cur, null);
+  ghSyncBtn();
+  renderGhDlg();
+  notify('Projet délié : le bouton GitHub redemandera un dépôt.', { kind: 'ok', ms: 3000 });
+};
+$('ghdlg-x').onclick = () => closeOv('ghdlg');
+$('ghdlg').addEventListener('click', e => { if (e.target === $('ghdlg')) closeOv('ghdlg'); });
+ghSyncBtn();
+setInterval(ghSyncBtn, 2000);
 $('b-level-open').onclick = () => { renderLevelSel(); openOv('levelsel'); };
 $('levelsel-x').onclick = () => closeOv('levelsel');
 $('lvlist').addEventListener('click', e => {
