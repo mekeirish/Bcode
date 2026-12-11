@@ -3152,7 +3152,7 @@ function lostSubs(oldText, newText) {
 }
 /* Lignes de remplissage laissées par une IA à la place du vrai code */
 const ABBREV_FILL = /^\s*(?:\/\/|\/\*|<!--|#)?\s*(?:\.{3}|…)\s*(?:\*\/|-->)?\s*$/;
-const ABBREV_WORDS = /^\s*(?:\/\/|\/\*|<!--)\s*(?:\.{3}|…)|^\s*(?:\/\/|\/\*|<!--)[^\n]*(?:reste (?:du|de|des|de la) (?:code|bloc|fonction|fichier|classe)|rest of (?:the )?(?:code|function|block|file)|code (?:inchangé|existant)|existing code|same as (?:before|above)|\((?:inchangée?|unchanged)\))/i;
+const ABBREV_WORDS = /^\s*(?:\/\/|\/\*|<!--)\s*(?:\.{3}|…)|^\s*(?:\/\/|\/\*|<!--)\s*\(?\s*(?:reste (?:du|de|des|de la) (?:code|bloc|fonction|fichier|classe)|rest of (?:the )?(?:code|function|block|file)|code (?:inchangé|existant)|existing code|same as (?:before|above))|^\s*(?:\/\/|\/\*|<!--)[^\n]{0,30}\((?:inchangée?|unchanged)\)/i;
 /* Première ligne de remplissage du nouveau code qui n'existait pas déjà dans l'ancien (null si aucune) */
 function abbrevLine(code, old) {
   const had = new Set(old.split('\n').map(l => l.trim()));
