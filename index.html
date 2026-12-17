@@ -310,7 +310,17 @@ body {
   justify-content: center;
 }
 .center.first { margin-top: auto; }
-.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.grid { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+/* Badge entre « Tester » et « Code final » : nombre de lignes du code final */
+.fin-badge {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-width: 46px; padding: 4px 8px; border-radius: 12px;
+  background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .12);
+  line-height: 1.1; font-variant-numeric: tabular-nums; user-select: none;
+}
+.fin-badge b { font-size: 13px; font-weight: 700; }
+.fin-badge span { font-size: 9px; opacity: .6; letter-spacing: .03em; }
+.fin-badge.empty b { opacity: .4; }
 .sig {
   text-align: center;
   font-size: 11px;
@@ -1623,6 +1633,7 @@ input[type=search].bw-in {
 
   <div class="grid">
     <button class="btn small" id="b-test"><svg class="ic"><use href="#i-play"/></svg>Tester</button>
+<div class="fin-badge empty" id="fin-badge" title="Lignes du code final"><b id="fin-n">–</b><span>lignes</span></div>
     <button class="btn small" id="b-copy-clean"><svg class="ic"><use href="#i-file"/></svg>Code final</button>
   </div>
 <div id="notifs"></div>
@@ -4114,8 +4125,9 @@ const pm = parseMarks(text);
 const lines = text ? text.split('\n').length : 0;
 $('nb').textContent = pm.blocks.length ? String(pm.blocks.length) : '';
 highlight();
-  $('stats').innerHTML = !text ? 'Vide'
-    : '<b>' + lines + '</b> l · ' + (pm.blocks.length ? '<b>' + pm.blocks.length + '</b> blocs' : 'non balisé');
+$('stats').innerHTML = !text ? 'Vide'
+  : '<b>' + lines + '</b> l · ' + (pm.blocks.length ? '<b>' + pm.blocks.length + '</b> blocs' : 'non balisé');
+finalBadge(text);
   $('b-undo-top').disabled = !hist.length;
   $('b-redo-top').disabled = !redoStack.length;
   syncMainBtn(pm.blocks.length);
@@ -4129,6 +4141,16 @@ highlight();
     renderBlocks(pm);
     renderHistory();
   }
+}
+/* Badge « lignes du code final » : compte les lignes une fois les marqueurs retirés */
+function finalBadge(text) {
+  const el = $('fin-n'), box = $('fin-badge');
+  if (!el || !box) return;
+  const clean = text ? stripMarks(text) : '';
+  const n = clean ? clean.split('\n').length : 0;
+  el.textContent = n ? n.toLocaleString('fr-FR') : '–';
+  box.classList.toggle('empty', !n);
+  box.title = n ? 'Le code final fait ' + n + ' lignes' : 'Lignes du code final';
 }
 /* Bouton principal : « Analyser » tant que le code n'est pas balisé, puis « Coller & appliquer ».
    Le bouton Découpage perd son libellé dès que le code est balisé (il ne montre plus que le niveau). */
