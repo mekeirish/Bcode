@@ -75,62 +75,92 @@ body {
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: max(14px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom));
+  gap: 10px;
+  padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom));
 }
+/* En-tête : nom de l'outil et projet à gauche, actions globales à droite */
 .bar {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 2px;
   min-height: 58px;
-  padding: 8px 10px 8px 18px;
+  padding: 6px 6px 6px 14px;
 }
+.bar .iconbtn {
+  flex: 0 0 44px;
+  width: 44px;
+  padding: 0;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.bar .iconbtn:active { background: rgba(255, 255, 255, .12); }
+.bar .iconbtn:disabled { opacity: .28; }
+/* Nom de l'outil : le « B » en cyan, « code » en blanc */
 .brand {
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 0;
   font-weight: 800;
-  font-size: 19px;
-  letter-spacing: .8px;
+  font-size: 26px;
+  line-height: 1.2;
+  letter-spacing: .3px;
   color: #f3fbff;
-  text-shadow: 0 0 18px rgba(34, 211, 238, .22);
+  -webkit-user-select: none;
+  user-select: none;
 }
+.brand span { color: var(--accent); }
 .trio {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
 }
-.code {
-  flex: 1 1 auto;
-  min-height: 130px;
-  max-height: 46vh;
-  max-height: 46dvh;
+/* Carte de l'éditeur : nom du projet, barre d'outils, puis le code. Elle prend toute la hauteur libre. */
+.editor {
+  flex: 1 1 0;
+  min-height: 215px;
   display: flex;
-  padding: 8px;
-  position: relative;
+  flex-direction: column;
   overflow: hidden;
-  border-radius: 20px;
   background:
     linear-gradient(145deg, rgba(17, 27, 40, .82), rgba(7, 10, 17, .94)),
     var(--glass);
-  box-shadow:
-    0 16px 40px rgba(0, 0, 0, .38),
-    inset 0 1px 0 rgba(255, 255, 255, .07),
-    0 0 30px rgba(34, 211, 238, .035);
 }
-.fsz {
-  position: absolute;
-  right: 14px;
-  bottom: 12px;
-  z-index: 2;
+.ed-head {
+  flex: none;
   display: flex;
-  gap: 6px;
-  opacity: .72;
-  transition: opacity .18s ease;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px 6px;
+  border-bottom: 1px solid var(--edge);
 }
-
-.code:focus-within .fsz {
-  opacity: 1;
+.code {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  position: relative;
+  padding: 4px;
+  overflow: hidden;
 }
-.fsz .iconbtn { height: 30px; min-width: 36px; padding: 0 8px; border-radius: 10px; font-size: 12.5px; }
+/* Barre de l'éditeur, à droite : Coller, puis taille du texte */
+.fsz {
+  flex: none;
+  display: flex;
+  border-radius: 11px;
+  background: var(--glass2);
+}
+#b-paste-sel { color: var(--accent); }
+#b-paste-sel .ic { width: 19px; height: 19px; }
+.fsz .iconbtn {
+  width: 42px;
+  min-width: 42px;
+  height: 40px;
+  padding: 0;
+  border-radius: 11px;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  font-size: 14px;
+}
 #src {
   flex: 1;
   min-width: 0;
@@ -153,7 +183,7 @@ body {
 #src::placeholder { color: var(--dim); }
 #hl {
   position: absolute;
-  inset: 8px;
+  inset: 4px;
   margin: 0;
   padding: 10px;
   overflow: hidden;
@@ -182,52 +212,57 @@ body {
 .hl-r { color: #d16969; }
 .hl-tp { color: #808080; }
 .hl-sel { color: #d7ba7d; }
+/* Ligne d'état : compteurs, niveau de découpage, GitHub, site, vider */
 .meta {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   gap: 8px;
 }
+.meta .iconbtn { flex: 0 0 44px; width: 44px; height: 50px; padding: 0; }
+/* Réglages rapides : une seule barre, sept cases égales */
 .toggles {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  justify-content: center;
-  margin: 2px 2px 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  padding: 3px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .04);
+  border: 1px solid var(--edge);
 }
 .tg {
-  width: 40px;
-  height: 40px;
+  min-width: 0;
+  height: 46px;
   padding: 0;
-  border-radius: 13px;
+  border: 0;
+  border-radius: 11px;
   font: inherit;
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 11px;
+  line-height: 1.15;
   color: var(--dim);
-  background: linear-gradient(145deg, rgba(255, 255, 255, .075), rgba(255, 255, 255, .025));
-  border: 1px solid var(--edge);
-  display: inline-flex;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 3px;
   cursor: pointer;
-  transition:
-    background .18s,
-    border-color .18s,
-    color .18s,
-    box-shadow .18s,
-    transform .12s;
+  transition: background .18s, color .18s, transform .12s;
   -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
   touch-action: manipulation;
 }
-.tg.on {
+.tg .ic { width: 18px; height: 18px; }
+/* Réglage actif : fond cyan et texte clair */
+.tg.on,
+#b-hl[aria-pressed="true"] {
   color: #c8f8ff;
-  background: linear-gradient(145deg, rgba(34, 211, 238, .2), rgba(34, 211, 238, .075));
-  border-color: rgba(34, 211, 238, .52);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .12),
-    0 0 18px rgba(34, 211, 238, .16);
+  background: rgba(34, 211, 238, .17);
 }
+.tg.on .ic,
+#b-hl[aria-pressed="true"] .ic { stroke: var(--accent); }
 .tg:active { transform: translateY(1px) scale(.96); }
-.tg.help { color: var(--accent); font-size: 17px; }
+.tg.help { color: var(--text); }
 /* Aide des toggles : réutilise .ov / .panel */
 #help { align-items: center; padding: 16px; z-index: 90; }
 #help .panel { max-width: 460px; border-radius: 22px; border-bottom: 1px solid var(--edge); padding-bottom: 0; }
@@ -265,9 +300,44 @@ body {
 }
 .lvl select { flex: 1; min-width: 0; height: 36px; border: 0; background: transparent; color: var(--text); font: inherit; font-weight: 600; outline: 0; }
 .lvl select option { background: #12161f; }
-/* Ligne du haut : le nombre de découpage rétrécit, le bouton GitHub s'intercale entre lui et « Vider » */
-.meta #stats { flex: 1 1 auto; min-width: 0; overflow: hidden; }
-.meta .lvl { flex: 0 0 auto; min-width: 46px; justify-content: center; padding: 0 12px; }
+/* Compteurs et niveau : le chiffre en grand, son nom en dessous */
+.meta .stats {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.stat, .meta .lvl {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  white-space: nowrap;
+}
+.stat { flex: 1 1 0; min-width: 0; }
+.stat + .stat { border-left: 1px solid var(--edge); }
+.stat b, .meta .lvl b {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.stat span, .meta .lvl span {
+  font-size: 11px;
+  line-height: 1.15;
+  color: var(--dim);
+}
+.meta .lvl {
+  flex: 0 0 52px;
+  height: 50px;
+  padding: 0;
+  border-radius: 14px;
+  font: inherit;
+}
 /* Bouton GitHub : se remplit de liquide vert pendant l'envoi et l'attente de GitHub Pages */
 .iconbtn.gh { position: relative; overflow: hidden; flex: 0 0 44px; width: 44px; padding: 0; isolation: isolate; }
 .gh .gh-mark { position: relative; z-index: 2; width: 22px; height: 22px; fill: currentColor; stroke: none; transition: color .3s; }
@@ -310,16 +380,16 @@ body {
   justify-content: center;
 }
 .center.first { margin-top: auto; }
-.grid { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; gap: 8px; }
 /* Badge entre « Tester » et « Code final » : nombre de lignes du code final */
 .fin-badge {
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  min-width: 46px; padding: 4px 8px; border-radius: 12px;
-  background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .12);
-  line-height: 1.1; font-variant-numeric: tabular-nums; user-select: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-width: 58px; padding: 0 6px;
+  line-height: 1.15; font-variant-numeric: tabular-nums; user-select: none;
 }
-.fin-badge b { font-size: 13px; font-weight: 700; }
-.fin-badge span { font-size: 9px; opacity: .6; letter-spacing: .03em; }
+.fin-badge b { font-size: 15px; font-weight: 700; }
+.fin-badge span { font-size: 11px; color: var(--dim); }
+.fin-badge.empty { padding: 0 6px; }
 .fin-badge.empty b { opacity: .4; }
 .sig {
   text-align: center;
@@ -330,38 +400,35 @@ body {
   padding: 3px 0 0;
   user-select: none;
 }
+/* Nom du projet, centré en haut de l'éditeur : un appui ouvre les projets */
 .proj-bar {
+  flex: none;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 7px;
-  padding: 5px 0;
-  font-size: 13px;
+  height: 42px;
+  padding: 0 14px;
   color: var(--warn);
-  font-weight: 650;
+  cursor: pointer;
   -webkit-user-select: none;
   user-select: none;
-}
-.proj-bar-left {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  cursor: pointer;
   transition: opacity .16s ease;
 }
-.proj-bar-left:active { opacity: 0.7; }
+.proj-bar:active { opacity: .7; }
+.proj-bar .ic { flex: none; width: 17px; height: 17px; }
 .search-inline {
+  flex: 1 1 auto;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 2px;
+  height: 40px;
+  padding: 0 3px 0 11px;
+  border-radius: 11px;
   background: var(--glass2);
-  border: 1px solid var(--edge);
-  border-radius: 10px;
-  padding: 0 4px 0 8px;
-  height: 30px;
-  flex: 1;
-  max-width: 180px;
 }
+.search-inline:focus-within { box-shadow: inset 0 0 0 1px var(--cyan-edge); }
 #code-q {
   flex: 1;
   min-width: 40px;
@@ -373,7 +440,7 @@ body {
   padding: 0;
   color: var(--text);
   font: inherit;
-  font-size: 12px;
+  font-size: 16px;
   outline: none;
   box-shadow: none;
   -webkit-appearance: none;
@@ -384,16 +451,16 @@ body {
   outline: none;
   box-shadow: none;
 }
-#code-q::placeholder { color: var(--dim); }
+#code-q::placeholder { color: var(--dim); font-size: 14px; }
 #code-q::-webkit-search-cancel-button { display: none; }
 .search-inline .ib {
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
   border: 0;
   background: transparent;
   color: var(--text);
-  font-size: 12px;
+  font-size: 15px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -401,13 +468,44 @@ body {
 .search-inline .ib:hover:not(:disabled) { background: rgba(255, 255, 255, .1); }
 .search-inline .ib:disabled { opacity: .3; }
 .search-inline .s-count {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--dim);
   white-space: nowrap;
-  margin-right: 2px;
+  font-variant-numeric: tabular-nums;
 }
 .search-inline .s-count:empty { display: none; }
-.proj-bar b { color: var(--warn); font-weight: 700; }
+/* Repère du mot trouvé : visible même quand le curseur est encore dans le champ de recherche */
+#hit {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: 4px;
+  background: rgba(251, 191, 36, .22);
+  box-shadow: 0 0 0 1.5px var(--warn);
+}
+#hit[hidden] { display: none; }
+#src:focus-visible { box-shadow: none; }
+/* Règle invisible : mesure la position du mot dans sa ligne */
+#hit-ruler {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+  font-family: var(--mono);
+  font-size: var(--cfs, 12px);
+  line-height: var(--clh, 18px);
+  white-space: pre;
+  tab-size: 2;
+}
+.proj-bar b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 16px;
+  font-weight: 650;
+}
 
 /* Boutons : surfaces vitrées, contours subtils et retour au toucher */
 .btn,
@@ -464,36 +562,37 @@ body {
 .btn.tbtn { flex-direction: column; gap: 5px; height: 62px; padding: 0 6px; font-size: 12.5px; }
 .btn.cyan { background: rgba(34, 211, 238, .13); border-color: rgba(34, 211, 238, .45); color: #bdf4fc; }
 .btn.green { background: rgba(52, 211, 153, .13); border-color: rgba(52, 211, 153, .42); color: #c2f5e0; }
+/* Bouton principal : le seul élément plein et coloré de l'écran */
 .btn.hero {
-  color: #e2e7e9;
-  background: linear-gradient(145deg, #3b454b, #30383e);
-  border: 1px solid rgba(205, 216, 222, .2);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .07),
-    0 4px 12px rgba(0, 0, 0, .2);
+  height: 56px;
+  font-size: 16.5px;
+  font-weight: 700;
+  color: #04222b;
+  background: linear-gradient(180deg, #45dcf2, #19bdd9);
+  border: 1px solid #6be6f7;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .3);
 }
 
 .btn.hero:focus-visible {
-  outline: 2px solid #a8c1c8;
+  outline: 2px solid #c8f8ff;
   outline-offset: 3px;
-  border-color: #a8c1c8;
-  box-shadow:
-    0 0 0 4px rgba(168, 193, 200, .18),
-    0 4px 12px rgba(0, 0, 0, .2);
 }
 .btn.hero:hover {
-  background: linear-gradient(145deg, #444f55, #374147);
-  border-color: rgba(205, 216, 222, .3);
+  background: linear-gradient(180deg, #5be3f6, #27c8e3);
+  border-color: #8defff;
 }
 .btn.hero:active {
-  background: #30383e;
-  box-shadow: inset 0 2px 5px rgba(0, 0, 0, .24);
+  background: #17aec9;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, .2);
   transform: scale(.98);
 }
+.app > .row { margin: 0; }
 .btn.small {
-  height: 49px;
-  font-size: 13.5px;
-  border-radius: 15px;
+  height: 52px;
+  padding: 0 8px;
+  font-size: 15px;
+  white-space: nowrap;
+  border-radius: 14px;
 }
 .btn:disabled, .iconbtn:disabled { opacity: .4; }
 .iconbtn {
@@ -518,11 +617,9 @@ body {
   stroke-linejoin: round;
 }
 #b-clear { color: #ff3b5c; }
-#b-clear .ic { filter: drop-shadow(0 0 4px rgba(255, 59, 92, .65)); }
-#b-copy-clean .ic { stroke: var(--ok); filter: drop-shadow(0 0 4px rgba(52, 211, 153, .65)); }
-#b-test .ic { stroke: var(--warn); filter: drop-shadow(0 0 4px rgba(251, 191, 36, .65)); }
-#b-hl[aria-pressed="true"] .ic { stroke: var(--accent); filter: drop-shadow(0 0 4px rgba(34, 211, 238, .65)); }
-#b-hl[aria-pressed="false"] { opacity: .5; }
+#b-clear .ic { stroke: #ff6b81; }
+#b-copy-clean .ic { stroke: var(--ok); }
+#b-test .ic { stroke: var(--warn); }
 button:focus-visible,
 select:focus-visible,
 input:focus-visible,
@@ -791,33 +888,31 @@ label.chk input { width: 18px; height: 18px; }
 }
 .sm.primary { background: var(--accent); color: #021014; border-color: rgba(255, 255, 255, .25); }
 .sm.ok { background: rgba(52, 211, 153, .20); border-color: rgba(52, 211, 153, .5); }
-/* Raccourcis carrés : tailles homogènes et alignement stable */
+/* Raccourcis : cinq cases strictement égales */
 .quick {
-  display: flex;
-  flex-wrap: nowrap;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
-  margin: 4px 0 10px;
+  margin: 0;
 }
 .qb {
-  flex: 1 1 0;
   min-width: 0;
-  height: 64px;
-  padding: 0 3px;
-  border-radius: 15px;
+  height: 60px;
+  padding: 0 2px;
+  border-radius: 14px;
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
+  font-weight: 550;
   line-height: 1.15;
+  white-space: nowrap;
   color: var(--text);
   background: linear-gradient(145deg, rgba(255, 255, 255, .085), rgba(255, 255, 255, .03));
   border: 1px solid var(--edge);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .09),
-    0 6px 17px rgba(0, 0, 0, .26);
   display: inline-flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 5px;
   text-align: center;
   cursor: pointer;
   transition: transform .12s ease, border-color .18s, background .18s, box-shadow .18s;
@@ -828,11 +923,12 @@ label.chk input { width: 18px; height: 18px; }
 }
 .qb:active { transform: translateY(1px) scale(.96); background: rgba(255, 255, 255, .15);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 0 0 1px rgba(34, 211, 238, .55), 0 0 18px rgba(34, 211, 238, .28); }
-.qb .ic { width: 18px; height: 18px; }
-.qb.cyan { background: rgba(34, 211, 238, .13); border-color: rgba(34, 211, 238, .45); color: #bdf4fc; }
-.qb.red { background: rgba(255, 107, 122, .13); border-color: rgba(255, 107, 122, .45); color: #ffc4c4; }
+.qb .ic { width: 20px; height: 20px; }
+/* La couleur est portée par l'icône : les cases restent sobres et le bouton principal ressort */
+.qb.cyan .ic { stroke: var(--accent); }
+.qb.red .ic { stroke: var(--err); }
 .qb.green { background: rgba(52, 211, 153, .13); border-color: rgba(52, 211, 153, .42); color: #c2f5e0; }
-.qb.warn { background: rgba(251, 191, 36, .13); border-color: rgba(251, 191, 36, .45); color: #fde8b0; }
+.qb.warn .ic { stroke: var(--warn); }
 /* Raccourci Prompt : les deux choix supplémentaires s'affichent au-dessus du bouton */
 .qb-wrap {
   position: relative;
@@ -859,12 +955,27 @@ label.chk input { width: 18px; height: 18px; }
 }
 .qb-pop[hidden] { display: none; }
 .qb-pop .qb {
-  flex: 0 0 64px;
+  flex: 0 0 60px;
   width: 100%;
   background: linear-gradient(145deg, #1b2431, #121923);
   border-color: var(--cyan-edge);
   color: #bdf4fc;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .09);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .5);
+}
+/* Petits écrans (moins de 370 px) : mêmes éléments, un peu plus serrés */
+@media (max-width: 369px) {
+  .meta, .quick, .grid { gap: 6px; }
+  .meta .lvl { flex-basis: 46px; }
+  .meta .iconbtn { flex-basis: 42px; width: 42px; }
+  .stat b { font-size: 13px; }
+  .tg { font-size: 10px; }
+  .qb { font-size: 11px; }
+  .btn.small { gap: 6px; font-size: 14px; }
+  .fin-badge { min-width: 50px; padding: 0 2px; }
+  .ed-head { gap: 6px; }
+  .fsz .iconbtn { width: 37px; min-width: 37px; }
+  .search-inline { padding-left: 9px; }
+  .search-inline .ib { width: 30px; }
 }
 .empty { color: var(--dim); text-align: center; padding: 26px 10px; font-size: 14px; }
 /* ---------- Avancé : sections, tuiles, interrupteurs, lignes compactes ---------- */
@@ -1557,21 +1668,28 @@ input[type=search].bw-in {
 <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></symbol>
 <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
 <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h13"/><path d="m14 5 3 3-3 3"/><path d="M20 16H7"/><path d="m10 13-3 3 3 3"/></symbol>
+<symbol id="i-sound" viewBox="0 0 24 24"><path d="M11 5 6.5 9H3v6h3.5L11 19V5z"/><path d="M15 9.2a4 4 0 0 1 0 5.6"/><path d="M18 6.5a8 8 0 0 1 0 11"/></symbol>
+<symbol id="i-vibrate" viewBox="0 0 24 24"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4.5 8.5v7"/><path d="M19.5 8.5v7"/><path d="M1.5 10.5v3"/><path d="M22.5 10.5v3"/></symbol>
+<symbol id="i-loop" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8L20 8.5"/><path d="M20 3.5v5h-5"/><path d="m10.5 9.5 4 2.5-4 2.5z"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.1-2.5 3.6"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-message" viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M8 9h8"/><path d="M8 12.5h5"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 12.5 9 5 9-5"/><path d="m3 17 9 5 9-5"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   </defs>
 </svg>
 
 <div class="app">
 <header class="glass bar">
-  <div class="brand">Bcode</div>
+  <div class="brand"><span>B</span>code</div>
   <button class="iconbtn" id="b-undo-top" aria-label="Annuler la dernière action"><svg class="ic"><use href="#i-undo"/></svg></button>
   <button class="iconbtn" id="b-redo-top" aria-label="Rétablir" disabled><svg class="ic"><use href="#i-redo"/></svg></button>
-  <button class="iconbtn" id="b-adv"><svg class="ic"><use href="#i-sliders"/></svg>Avancé</button>
   <button class="iconbtn" id="b-cloud" title="Cloud GitHub (non connecté)" aria-label="Cloud GitHub"><svg class="ic"><use href="#i-cloud"/></svg></button>
+  <button class="iconbtn" id="b-adv" aria-label="Avancé" title="Avancé"><svg class="ic"><use href="#i-sliders"/></svg></button>
 </header>
 
 <div class="meta">
-  <div class="glass chip" id="stats"></div>
-<button class="glass lvl" id="b-level-open" type="button" style="text-align:left;cursor:pointer"><span id="level-lbl">Découpage : </span><b id="level-cur">2</b></button>
+<div class="glass stats" id="stats"></div>
+<button class="glass lvl" id="b-level-open" type="button" aria-label="Niveau de découpage" title="Niveau de découpage"><b id="level-cur">2</b><span>niveau</span></button>
 <button class="iconbtn gh" id="b-github" type="button" aria-label="Mettre à jour GitHub Pages" title="GitHub : choisir un dépôt">
   <span class="gh-liq" aria-hidden="true"></span>
   <svg class="gh-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
@@ -1584,51 +1702,57 @@ input[type=search].bw-in {
   <button class="iconbtn" id="b-clear" aria-label="Vider le code"><svg class="ic"><use href="#i-trash"/></svg></button>
 </div>
 <div class="toggles">
-  <button class="tg" id="tg-snd" aria-pressed="false" title="Sons des boutons">♪</button>
-  <button class="tg" id="tg-vib" aria-pressed="false" title="Vibrations au toucher">≈</button>
-  <button class="tg" id="tg-autotest" aria-pressed="false" title="Tester après Appliquer">↻</button>
-  <button class="tg" id="tg-copyfinal" aria-pressed="false" title="Copier le code final en cliquant sur Tester">⧉</button>
-  <button class="tg" id="tg-autofs" aria-pressed="false" title="Test direct en plein écran">⛶</button>
-  <button class="tg" id="b-hl" aria-label="Coloration du code" aria-pressed="true" title="Coloration syntaxique"><svg class="ic" style="width:18px;height:18px;"><use href="#i-braces"/></svg></button>
-  <button class="tg help" id="tg-help" aria-label="Aide sur ces boutons">?</button>
+  <button class="tg" id="tg-snd" aria-pressed="false" title="Sons des boutons"><svg class="ic"><use href="#i-sound"/></svg>Sons</button>
+  <button class="tg" id="tg-vib" aria-pressed="false" title="Vibrations au toucher"><svg class="ic"><use href="#i-vibrate"/></svg>Vibre</button>
+  <button class="tg" id="tg-autotest" aria-pressed="false" title="Tester après Appliquer"><svg class="ic"><use href="#i-loop"/></svg>Auto</button>
+  <button class="tg" id="tg-copyfinal" aria-pressed="false" title="Copier le code final en cliquant sur Tester"><svg class="ic"><use href="#i-copy"/></svg>Copie</button>
+  <button class="tg" id="tg-autofs" aria-pressed="false" title="Test direct en plein écran"><svg class="ic"><use href="#i-maximize"/></svg>Plein</button>
+  <button class="tg" id="b-hl" aria-label="Coloration du code" aria-pressed="true" title="Coloration syntaxique"><svg class="ic"><use href="#i-braces"/></svg>Couleur</button>
+  <button class="tg help" id="tg-help" aria-label="Aide sur ces boutons"><svg class="ic"><use href="#i-help"/></svg>Aide</button>
 </div>
 
-<div class="proj-bar" id="proj-bar">
-  <div class="proj-bar-left" title="Changer de projet">
-    <svg class="ic" style="width: 14px; height: 14px; opacity: 0.7;"><use href="#i-file"/></svg>
-    <span>Projet : <b id="proj-cur">—</b></span>
+<section class="glass editor">
+  <div class="proj-bar" id="proj-bar" role="button" title="Changer de projet">
+    <svg class="ic"><use href="#i-folder"/></svg>
+    <b id="proj-cur">—</b>
+    <svg class="ic"><use href="#i-down"/></svg>
   </div>
-  <div class="search-inline" id="search-bar" onclick="event.stopPropagation()">
-    <input type="search" id="code-q" placeholder="Chercher…" autocomplete="off" spellcheck="false">
-    <span id="search-count" class="s-count"></span>
-    <button class="ib" id="search-prev" aria-label="Précédent" title="Précédent" disabled>↑</button>
-    <button class="ib" id="search-next" aria-label="Suivant" title="Suivant" disabled>↓</button>
-  </div>
-</div>
-  <section class="glass code">
-<pre id="hl" aria-hidden="true"><div id="hl-in"></div></pre>
-    <textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" placeholder="Collez votre code HTML ici…"></textarea>
+  <div class="ed-head">
+    <div class="search-inline" id="search-bar">
+      <input type="search" id="code-q" placeholder="Chercher…" autocomplete="off" spellcheck="false">
+      <span id="search-count" class="s-count"></span>
+      <button class="ib" id="search-prev" aria-label="Précédent" title="Précédent" disabled>↑</button>
+      <button class="ib" id="search-next" aria-label="Suivant" title="Suivant" disabled>↓</button>
+    </div>
     <div class="fsz">
+      <button class="iconbtn" id="b-paste-sel" aria-label="Coller à la place de la sélection" title="Coller à la place de la sélection"><svg class="ic"><use href="#i-paste"/></svg></button>
       <button class="iconbtn" id="b-fs-dn" aria-label="Réduire le texte">A−</button>
       <button class="iconbtn" id="b-fs-up" aria-label="Agrandir le texte">A+</button>
     </div>
-  </section>
+  </div>
+  <div class="code">
+<pre id="hl" aria-hidden="true"><div id="hl-in"></div></pre>
+    <textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" placeholder="Collez votre code HTML ici…"></textarea>
+    <div id="hit" hidden></div>
+    <div id="hit-ruler" aria-hidden="true"></div>
+  </div>
+</section>
 
   <div class="row">
     <button class="btn hero" id="b-main"><svg class="ic"><use href="#i-zap"/></svg><span id="b-main-t">Analyser</span></button>
   </div>
 <div class="quick">
-<button class="qb red" id="qb-need" aria-label="Blocs demandés"><svg class="ic"><use href="#i-swap"/></svg>Dem.</button>
-  <button class="qb cyan" id="qb-marked" aria-label="Copier le code balisé"><svg class="ic"><use href="#i-braces"/></svg>Bal</button>
-<div class="qb-wrap" id="qb-prompt-wrap">
-  <div class="qb-pop" id="qb-pop" hidden>
-    <button class="qb" id="qb-index" aria-label="Copier l'index des blocs"><svg class="ic"><use href="#i-braces"/></svg>Index</button>
-    <button class="qb" id="qb-remind" aria-label="Copier le rappel court"><svg class="ic"><use href="#i-copy"/></svg>Rappel</button>
+  <button class="qb red" id="qb-need" aria-label="Blocs demandés"><svg class="ic"><use href="#i-swap"/></svg>Demande</button>
+  <button class="qb cyan" id="qb-marked" aria-label="Copier le code balisé"><svg class="ic"><use href="#i-braces"/></svg>Balisé</button>
+  <div class="qb-wrap" id="qb-prompt-wrap">
+    <div class="qb-pop" id="qb-pop" hidden>
+      <button class="qb" id="qb-index" aria-label="Copier l'index des blocs"><svg class="ic"><use href="#i-braces"/></svg>Index</button>
+      <button class="qb" id="qb-remind" aria-label="Copier le rappel court"><svg class="ic"><use href="#i-copy"/></svg>Rappel</button>
+    </div>
+    <button class="qb" id="qb-prompt" aria-label="Copier le prompt seul" aria-expanded="false"><svg class="ic"><use href="#i-message"/></svg>Prompt</button>
   </div>
-  <button class="qb" id="qb-prompt" aria-label="Copier le prompt seul" aria-expanded="false"><svg class="ic"><use href="#i-copy"/></svg>Prompt</button>
-</div>
-  <button class="qb cyan" id="qb-all" aria-label="Copier le prompt et le code balisé"><svg class="ic"><use href="#i-zap"/></svg>P+C</button>
-  <button class="qb warn" id="qb-proj" aria-label="Ouvrir les projets"><svg class="ic"><use href="#i-file"/></svg>Proj.</button>
+  <button class="qb cyan" id="qb-all" aria-label="Copier le prompt et le code balisé"><svg class="ic"><use href="#i-layers"/></svg>P + Code</button>
+  <button class="qb warn" id="qb-proj" aria-label="Ouvrir les projets"><svg class="ic"><use href="#i-folder"/></svg>Projets</button>
 </div>
 
   <div class="grid">
@@ -1771,12 +1895,13 @@ input[type=search].bw-in {
   <div class="panel">
     <div class="ph"><h2>Ces boutons</h2><button class="iconbtn" id="help-x" aria-label="Fermer"><svg class="ic"><use href="#i-x"/></svg></button></div>
     <div class="pb">
-      <div class="hrow"><span class="hkey">♪</span><div class="htxt"><b>Sons</b> — petit bip discret à chaque appui de bouton.</div></div>
-      <div class="hrow"><span class="hkey">≈</span><div class="htxt"><b>Vibrations</b> — retour haptique au toucher (Android).</div></div>
-      <div class="hrow"><span class="hkey">↻</span><div class="htxt"><b>Test auto</b> — lance le test de l'appli juste après chaque « Appliquer ».</div></div>
-      <div class="hrow"><span class="hkey">⧉</span><div class="htxt"><b>Copie finale</b> — copie le code propre en cliquant sur « Tester ».</div></div>
-      <div class="hrow"><span class="hkey">⛶</span><div class="htxt"><b>Plein écran direct</b> — chaque test démarre plein écran, sans passer par la fenêtre normale.</div></div>
-      <div class="hrow"><span class="hkey">?</span><div class="htxt"><b>Aide</b> — ce panneau. Chaque bouton est l'équivalent de la case du même nom dans Avancé › Outils.</div></div>
+      <div class="hrow"><span class="hkey"><svg class="ic"><use href="#i-sound"/></svg></span><div class="htxt"><b>Sons</b> — petit bip discret à chaque appui de bouton.</div></div>
+      <div class="hrow"><span class="hkey"><svg class="ic"><use href="#i-vibrate"/></svg></span><div class="htxt"><b>Vibre</b> — retour haptique au toucher (Android).</div></div>
+      <div class="hrow"><span class="hkey"><svg class="ic"><use href="#i-loop"/></svg></span><div class="htxt"><b>Auto</b> — lance le test de l'appli juste après chaque « Appliquer ».</div></div>
+      <div class="hrow"><span class="hkey"><svg class="ic"><use href="#i-copy"/></svg></span><div class="htxt"><b>Copie</b> — copie le code propre en cliquant sur « Tester ».</div></div>
+      <div class="hrow"><span class="hkey"><svg class="ic"><use href="#i-maximize"/></svg></span><div class="htxt"><b>Plein</b> — chaque test démarre plein écran, sans passer par la fenêtre normale.</div></div>
+      <div class="hrow"><span class="hkey"><svg class="ic"><use href="#i-braces"/></svg></span><div class="htxt"><b>Couleur</b> — colore le code dans l'éditeur.</div></div>
+      <div class="hrow"><span class="hkey"><svg class="ic"><use href="#i-help"/></svg></span><div class="htxt"><b>Aide</b> — ce panneau. Chaque bouton est l'équivalent de la case du même nom dans Avancé › Outils.</div></div>
     </div>
   </div>
 </div>
@@ -4125,9 +4250,12 @@ const pm = parseMarks(text);
 const lines = text ? text.split('\n').length : 0;
 $('nb').textContent = pm.blocks.length ? String(pm.blocks.length) : '';
 highlight();
-$('stats').innerHTML = !text ? 'Vide'
-  : '<b>' + lines + '</b> l · ' + (pm.blocks.length ? '<b>' + pm.blocks.length + '</b> blocs' : 'non balisé');
+/* Compteurs : lignes du code balisé et nombre de blocs */
+$('stats').innerHTML =
+  '<div class="stat"><b>' + (lines ? lines.toLocaleString('fr-FR') : '–') + '</b><span>lignes</span></div>' +
+  '<div class="stat"><b>' + (pm.blocks.length ? pm.blocks.length.toLocaleString('fr-FR') : '–') + '</b><span>blocs</span></div>';
 finalBadge(text);
+searchSync(text);
   $('b-undo-top').disabled = !hist.length;
   $('b-redo-top').disabled = !redoStack.length;
   syncMainBtn(pm.blocks.length);
@@ -4152,12 +4280,9 @@ function finalBadge(text) {
   box.classList.toggle('empty', !n);
   box.title = n ? 'Le code final fait ' + n + ' lignes' : 'Lignes du code final';
 }
-/* Bouton principal : « Analyser » tant que le code n'est pas balisé, puis « Coller & appliquer ».
-   Le bouton Découpage perd son libellé dès que le code est balisé (il ne montre plus que le niveau). */
+/* Bouton principal : « Analyser » tant que le code n'est pas balisé, puis « Coller & appliquer » */
 function syncMainBtn(nBlocks) {
   $('b-main-t').textContent = nBlocks ? 'Coller & appliquer' : 'Analyser';
-  const lbl = $('level-lbl');
-  if (lbl) lbl.style.display = nBlocks ? 'none' : '';
 }
 
 function renderBlocks(pm) {
@@ -6552,89 +6677,162 @@ $('proj-bar').onclick = (e) => {
   renderCloudDialog();
   openOv('clouddlg');
 };
-let searchHits = [], searchIdx = -1;
-function doSearch(dir, focusTa) {
+/* Recherche dans le code (var : lisible dès le premier affichage, avant la fin du chargement)
+   searchHits : positions trouvées dans searchText · searchIdx : occurrence en cours (-1 = aucune)
+   searchCaret : dernier endroit touché par l'utilisateur dans le code */
+var searchHits = [], searchIdx = -1, searchText = null, searchQ = '', searchCaret = null;
+/* dir : 1 = suivant, -1 = précédent, 0 = garder l'occurrence affichée.
+   takeFocus : le curseur passe dans le code, mot sélectionné : effacer, écrire ou coller le remplace. */
+function doSearch(dir, takeFocus) {
   const ta = $('src'), q = $('code-q').value;
-  const cnt = $('search-count');
-  const prev = $('search-prev'), next = $('search-next');
-  
-  if (!q) {
-    cnt.textContent = '';
-    prev.disabled = true;
-    next.disabled = true;
-    if (searchHits.length) {
-      searchHits = [];
-      searchIdx = -1;
-      const pos = ta.selectionStart;
-      ta.setSelectionRange(pos, pos);
-    }
-    return;
-  }
-  
+  if (!q) { searchReset(); return; }
+
   const text = ta.value;
-  const lower = text.toLowerCase();
-  const qLower = q.toLowerCase();
-  
-  /* Si le texte a changé ou si on relance depuis zéro, on recalcule */
-  if (searchHits.length === 0 || searchHits[0].q !== q || searchHits[0].len !== text.length) {
-    searchHits = [];
-    let i = lower.indexOf(qLower);
-    while (i !== -1) {
-      searchHits.push({ i, q, len: text.length });
-      i = lower.indexOf(qLower, i + 1);
-    }
-  }
-  
-  if (searchHits.length === 0) {
-    cnt.textContent = '0';
-    prev.disabled = true;
-    next.disabled = true;
+  if (searchQ !== q || searchText !== text) searchScan(text, q);
+
+  const none = !searchHits.length;
+  $('search-prev').disabled = none;
+  $('search-next').disabled = none;
+  if (none) {
+    $('search-count').textContent = '0';
+    searchHide();
+    /* Rien trouvé : l'ancienne sélection est retirée, pour ne jamais remplacer un autre mot */
+    ta.setSelectionRange(ta.selectionStart, ta.selectionStart);
+    searchCaret = null;
     return;
   }
-  
-  prev.disabled = false;
-  next.disabled = false;
-  
-  /* Trouver où on en est par rapport à la sélection actuelle */
-  if (searchIdx === -1 || searchHits[searchIdx].len !== text.length) {
-    let start = ta.selectionStart;
+
+  if (searchIdx === -1) {
+    /* Premier passage : on part du curseur */
+    const start = ta.selectionStart;
     if (dir === -1) {
-      let best = -1;
-      for (let k = 0; k < searchHits.length; k++) {
-        if (searchHits[k].i < start) best = k; else break;
-      }
-      searchIdx = best === -1 ? searchHits.length - 1 : best;
+      searchIdx = searchHits.length - 1;
+      while (searchIdx > 0 && searchHits[searchIdx] >= start) searchIdx--;
+      if (searchHits[searchIdx] >= start) searchIdx = searchHits.length - 1;
     } else {
-      searchIdx = 0;
-      for (let k = 0; k < searchHits.length; k++) {
-        if (searchHits[k].i >= start) { searchIdx = k; break; }
-      }
+      searchIdx = Math.max(0, searchHits.findIndex(i => i >= start));
     }
   } else {
-    searchIdx += dir;
-    if (searchIdx < 0) searchIdx = searchHits.length - 1;
-    if (searchIdx >= searchHits.length) searchIdx = 0;
+    searchIdx = (searchIdx + dir + searchHits.length) % searchHits.length;
   }
-  
-  const hit = searchHits[searchIdx];
-  cnt.textContent = (searchIdx + 1) + '/' + searchHits.length;
-  
-  if (focusTa) ta.focus();
-  ta.setSelectionRange(hit.i, hit.i + q.length);
-  
-  /* Centrer dans la vue */
-  const linesBefore = text.slice(0, hit.i).split('\n').length;
-  const LH = codeFs * 1.5;
-  ta.scrollTop = Math.max(0, (linesBefore - 3) * LH);
+
+  const at = searchHits[searchIdx];
+  $('search-count').textContent = (searchIdx + 1) + '/' + searchHits.length;
+  if (takeFocus) ta.focus({ preventScroll: true });
+  ta.setSelectionRange(at, at + q.length);
+  searchReveal(at);
 }
+/* Relève toutes les positions du mot, sans tenir compte des majuscules */
+function searchScan(text, q) {
+  const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+  searchHits = [];
+  let m;
+  while ((m = re.exec(text))) searchHits.push(m.index);
+  searchText = text;
+  searchQ = q;
+  searchIdx = -1;
+}
+function searchHide() {
+  $('hit').hidden = true;
+}
+/* Champ vidé : plus de repère, plus de compteur, plus de sélection */
+function searchReset() {
+  const ta = $('src');
+  if (searchIdx !== -1) ta.setSelectionRange(ta.selectionStart, ta.selectionStart);
+  searchHits = [];
+  searchIdx = -1;
+  searchText = null;
+  searchQ = '';
+  $('search-count').textContent = '';
+  $('search-prev').disabled = true;
+  $('search-next').disabled = true;
+  searchHide();
+}
+/* Le code a changé (frappe, collage, application, annulation) : le compteur suit, sans bouger le curseur */
+function searchSync(text) {
+  if (!searchQ || text === searchText) return;
+  searchScan(text, searchQ);
+  searchHide();
+  $('search-count').textContent = String(searchHits.length);
+  $('search-prev').disabled = !searchHits.length;
+  $('search-next').disabled = !searchHits.length;
+}
+/* Position du mot dans l'éditeur, en pixels, défilement non compris */
+function searchBox(at) {
+  const ruler = $('hit-ruler');
+  const measure = s => { ruler.textContent = s; return ruler.getBoundingClientRect().width; };
+  const lineStart = searchText.lastIndexOf('\n', at - 1) + 1;
+  const line = searchText.slice(0, at).split('\n').length - 1;
+  const x = measure(searchText.slice(lineStart, at));
+  const w = measure(searchText.slice(lineStart, at + searchQ.length)) - x;
+  ruler.textContent = '';
+  return { x: x + 10, y: line * codeFs * 1.5 + 10, w, h: codeFs * 1.5 };
+}
+/* Fait défiler le code jusqu'au mot (verticalement et horizontalement) et pose le repère */
+function searchReveal(at) {
+  const ta = $('src'), el = $('hit');
+  const b = searchBox(at);
+  ta.scrollTop = Math.max(0, b.y - b.h * 3);
+  if (b.x < ta.scrollLeft + 10 || b.x + b.w > ta.scrollLeft + ta.clientWidth - 10) {
+    ta.scrollLeft = Math.max(0, b.x - ta.clientWidth * .3);
+  }
+  el.style.width = b.w + 'px';
+  el.style.height = b.h + 'px';
+  el.dataset.x = b.x;
+  el.dataset.y = b.y;
+  el.hidden = false;
+  searchPlace();
+}
+/* Le repère suit le défilement du code */
+function searchPlace() {
+  const ta = $('src'), el = $('hit');
+  if (el.hidden) return;
+  el.style.left = (ta.offsetLeft + Number(el.dataset.x) - ta.scrollLeft) + 'px';
+  el.style.top = (ta.offsetTop + Number(el.dataset.y) - ta.scrollTop) + 'px';
+}
+/* Bouton Coller : le presse-papiers remplace la sélection (mot trouvé ou texte sélectionné au doigt),
+   ou s'insère au curseur si rien n'est sélectionné */
+async function pasteOverSelection() {
+  const ta = $('src'), before = ta.value;
+  const s = ta.selectionStart, e = ta.selectionEnd;
+  const focused = document.activeElement === ta;
+  const placed = focused || s !== e || (searchCaret && searchCaret.pos === s && searchCaret.len === before.length);
+  if (before && !placed) {
+    const missing = $('code-q').value && !searchHits.length;
+    notify(missing ? 'Mot introuvable : rien n\'a été collé' : 'Cherchez un mot ou touchez l\'endroit où coller', { kind: 'err' });
+    return;
+  }
+  let clip = await readClip();
+  if (clip === null) return;
+  if (ta.value !== before) { notify('Le code a changé entre-temps : recommencez', { kind: 'err' }); return; }
+  clip = clip.replace(/\r\n?/g, '\n');
+  pushHistory('Avant collage dans le code');
+  const top = ta.scrollTop, left = ta.scrollLeft;
+  ta.setRangeText(clip, s, e, 'end');
+  ta.scrollTop = top;
+  ta.scrollLeft = left;
+  searchCaret = { pos: ta.selectionStart, len: ta.value.length };
+  refresh();
+  save();
+  notify(s === e ? 'Collé au curseur ✓' : 'Sélection remplacée ✓', { kind: 'ok', ms: 5000, actions: [{ label: '↶ Annuler', fn: undoLast }] });
+}
+/* Suivi de l'éditeur : repère, curseur et boutons qui ne volent pas le focus au code */
+$('src').addEventListener('scroll', searchPlace);
+$('src').addEventListener('input', searchHide);
+$('src').addEventListener('click', searchHide);
+$('src').addEventListener('blur', () => { searchCaret = { pos: $('src').selectionStart, len: $('src').value.length }; });
+['search-prev', 'search-next', 'b-paste-sel'].forEach(id => $(id).addEventListener('mousedown', e => e.preventDefault()));
+['b-fs-dn', 'b-fs-up'].forEach(id => $(id).addEventListener('click', () => { if (!$('hit').hidden) searchReveal(searchHits[searchIdx]); }));
+$('b-paste-sel').onclick = pasteOverSelection;
 $('code-q').addEventListener('input', () => { searchIdx = -1; doSearch(1, false); });
+/* Entrée : sélectionne dans le code le mot affiché (Maj + Entrée : le précédent). Échap : vide la recherche. */
 $('code-q').addEventListener('keydown', e => {
   if (e.key === 'Enter') {
     e.preventDefault();
-    doSearch(e.shiftKey ? -1 : 1, true);
+    if (!e.repeat) doSearch(e.shiftKey ? -1 : 0, true);
   } else if (e.key === 'Escape') {
     $('code-q').value = '';
-    $('search-count').textContent = '';
+    searchReset();
     $('src').focus();
   }
 });
