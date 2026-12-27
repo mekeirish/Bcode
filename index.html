@@ -6199,6 +6199,8 @@ const GH_PAGES_KEY = 'blocs.gh.pages';
 let ghBusy = false, ghLP = false, ghLPTimer = null, ghDrainT = null, ghRepos = null, ghLoadId = 0;
 /* Nombre de passages en arrière-plan : permet de savoir si une coupure vient d'un changement d'application */
 let ghAway = 0;
+/* Numéro de l'envoi en cours : un nouvel envoi remplace la vérification du précédent */
+let ghTurn = 0;
 const ghSleep = ms => new Promise(r => setTimeout(r, ms));
 /* Envoi en cours, gardé dans le téléphone : la vérification reprend même si Android a fermé Bcode */
 const GH_JOB_KEY = 'blocs.gh.job';
@@ -6505,62 +6507,91 @@ async function ghLastCommit(repoPath, file, branch) {
   const r = await ghSteady(() => ghReq('GET', repoPath + '/commits?per_page=1&sha=' + encodeURIComponent(branch) + '&path=' + encodeURIComponent(file)));
   return (r.data && r.data[0] && r.data[0].sha) || '';
 }
-/* Attend que GitHub Pages ait construit exactement ce commit (niveau 36 → 78).
-   Seul le temps passé à vérifier compte : une absence ne fait pas dépasser la limite. */
-async function ghWaitBuild(repoPath, commit) {
-  let none = 0, spent = 0;
-  while (spent < 240000) {
+/* Attend la mise en ligne. C'est le site lui-même qui décide : dès qu'il sert le nouveau code, c'est fini.
+   L'état de construction donné par GitHub sert seulement à l'animation et à repérer un échec, car il reste parfois bloqué.
+   Le temps passé est gardé dans l'envoi : recharger Bcode ne remet pas le compteur à zéro.
+   Renvoie 'ok', 'timeout' ou 'blocked' ('' si un nouvel envoi a pris la place). */
+async function ghWaitLive(job, alive) {
+  const maxMs = job.same ? 15000 : 300000;
+  let built = !job.build || !job.commit, builtAt = 0, cuts = 0;
+  job.spent = job.spent || 0;
+  while (job.spent < maxMs) {
     const t = Date.now();
-    const r = await ghSteady(() => ghReq('GET', repoPath + '/pages/builds/latest'));
-    const d = r.data;
-    if (r.ok && d) {
-      none = 0;
-      if (d.commit === commit) {
-        if (d.status === 'built') return;
-        if (d.status === 'errored') throw new Error('GitHub Pages a échoué : ' + ((d.error && d.error.message) || 'erreur de construction') + '.');
-      }
-    } else if (++none >= 6) {
-      return;
+    const site = await ghSiteCheck(job);
+    if (!alive()) return '';
+    if (site === 'ok') return 'ok';
+    cuts = site === 'cut' ? cuts + 1 : 0;
+    if (!built) {
+      built = await ghBuildDone(job);
+      if (!alive()) return '';
+      builtAt = job.spent;
     }
-    ghCreep(36, 78, 35, Date.now() - spent);
+    if (built && cuts >= 3) return 'blocked';
+    if (built) ghCreep(78, 98, 40, Date.now() - (job.spent - builtAt));
+    else ghCreep(36, 78, 35, Date.now() - job.spent);
     await ghSleep(2500);
-    spent += Math.min(Date.now() - t, 10000);
-  }
-  throw new Error('La construction GitHub Pages dépasse 4 minutes : regarde l\'onglet Actions du dépôt.');
-}
-/* Attend que l'adresse publique serve exactement le nouveau code (niveau 78 → 98). Renvoie 'ok', 'timeout' ou 'blocked'. */
-async function ghWaitLive(url, sig, maxMs) {
-  let fails = 0, spent = 0;
-  while (spent < maxMs) {
-    const t = Date.now(), away = ghAway, hidden = document.hidden;
-    try {
-      const res = await fetch(url + (url.includes('?') ? '&' : '?') + 'bcode=' + Date.now(), { cache: 'no-store' });
-      const text = await res.text();
-      fails = 0;
-      if (res.ok && ghSig(text) === sig) return 'ok';
-    } catch (e) {
-      if (hidden || document.hidden || ghAway !== away) await ghWhenVisible();
-      else if (++fails >= 3) return 'blocked';
+    if (!alive()) return '';
+    if (!document.hidden) {
+      job.spent += Math.min(Date.now() - t, 10000);
+      ghJobSet(job);
     }
-    ghCreep(78, 98, 40, Date.now() - spent);
-    await ghSleep(3000);
-    spent += Math.min(Date.now() - t, 10000);
   }
-  return 'timeout';
+  return cuts >= 3 ? 'blocked' : 'timeout';
+}
+/* Lit le site public : 'ok' s'il sert le nouveau code, 'old' sinon, 'cut' si l'adresse ne répond pas (15 s au plus) */
+async function ghSiteCheck(job) {
+  const away = ghAway, hidden = document.hidden;
+  const ctl = new AbortController();
+  const tm = setTimeout(() => ctl.abort(), 15000);
+  try {
+    const res = await fetch(job.url + (job.url.includes('?') ? '&' : '?') + 'bcode=' + Date.now(), { cache: 'no-store', signal: ctl.signal });
+    const text = await res.text();
+    return res.ok && ghSig(text) === job.sig ? 'ok' : 'old';
+  } catch (e) {
+    if (hidden || document.hidden || ghAway !== away) {
+      await ghWhenVisible();
+      return 'old';
+    }
+    return 'cut';
+  } finally {
+    clearTimeout(tm);
+  }
+}
+/* GitHub annonce-t-il que ce commit est construit ? Un échec de construction arrête l'attente avec son message. */
+async function ghBuildDone(job) {
+  let d = null;
+  try {
+    d = (await ghSteady(() => ghReq('GET', '/repos/' + job.owner + '/' + job.name + '/pages/builds/latest'))).data;
+  } catch (e) {
+    if (e.net) throw e;
+    return false;
+  }
+  if (!d || d.commit !== job.commit) return false;
+  if (d.status === 'errored') throw new Error('GitHub Pages a échoué : ' + ((d.error && d.error.message) || 'erreur de construction') + '.');
+  return d.status === 'built';
+}
+/* Efface les copies du site gardées par le service worker à chaque vérification (adresses « ?bcode=… ») */
+async function ghCleanCache() {
+  if (!window.caches) return;
+  try {
+    for (const name of await caches.keys()) {
+      const c = await caches.open(name);
+      for (const req of await c.keys()) {
+        if (/[?&]bcode=\d{13}$/.test(req.url)) await c.delete(req);
+      }
+    }
+  } catch (e) { /* cache indisponible */ }
 }
 /* Suit un envoi jusqu'à la mise en ligne, puis annonce le résultat quand Bcode est à l'écran */
-async function ghVerify(job) {
+async function ghVerify(job, alive) {
   const repo = job.owner + '/' + job.name;
-  let live = '';
-  if (job.url) {
-    if (job.build && job.commit) await ghWaitBuild('/repos/' + repo, job.commit);
-    ghFill(78);
-    live = await ghWaitLive(job.url, job.sig, job.same ? 15000 : 150000);
-  }
+  const live = job.url ? await ghWaitLive(job, alive) : '';
   await ghWhenVisible();
+  if (!alive()) return;
   ghJobSet(null);
   ghFill(100);
   ghState('done');
+  setTimeout(ghCleanCache, 4000);
   if (!job.url) {
     notify('Code envoyé dans ' + repo + ', mais GitHub Pages n\'est pas activé sur ce dépôt.', {
       kind: 'warn', ms: 0,
@@ -6571,21 +6602,25 @@ async function ghVerify(job) {
   buzz([18, 40, 18]);
   const actions = [{ label: 'Ouvrir', fn: () => window.open(job.url, '_blank', 'noopener') }];
   if (live === 'ok') notify((job.same ? 'Déjà à jour' : 'Site mis à jour') + ' ✓ ' + job.url.replace(/^https?:\/\//, ''), { kind: 'ok', ms: 7000, key: 'ghjob', actions: actions });
-  else if (live === 'blocked') notify('Code envoyé et construit ✓ (vérification directe de l\'adresse impossible).', { kind: 'ok', ms: 7000, key: 'ghjob', actions: actions });
-  else notify('Code envoyé ✓ mais l\'adresse n\'affiche pas encore la nouvelle version (cache GitHub) : réessaie dans une minute.', { kind: 'warn', ms: 9000, key: 'ghjob', actions: actions });
+  else if (live === 'blocked') notify('Code envoyé ✓ (vérification directe de l\'adresse impossible).', { kind: 'ok', ms: 7000, key: 'ghjob', actions: actions });
+  else notify('Code envoyé ✓ mais l\'adresse n\'affiche pas encore la nouvelle version : réessaie dans une minute.', { kind: 'warn', ms: 9000, key: 'ghjob', actions: actions });
 }
-/* Cadre commun à l'envoi et à la reprise : animation du bouton, erreurs, retour à l'état normal */
+/* Cadre commun à l'envoi et à la reprise : animation du bouton, erreurs, retour à l'état normal.
+   alive() devient faux dès qu'un nouvel envoi démarre : l'ancien s'arrête alors sans rien afficher. */
 async function ghRun(level, task) {
+  const turn = ++ghTurn;
+  const alive = () => turn === ghTurn;
   clearTimeout(ghDrainT);
   ghBusy = true;
   ghState('busy');
   ghFill(level);
   let ok = false;
   try {
-    await task();
+    await task(alive);
     ok = true;
   } catch (e) {
     await ghWhenVisible();
+    if (!alive()) return;
     ghState('fail');
     const job = ghJobGet();
     if (e.net && job && job.step === 'check') {
@@ -6596,16 +6631,18 @@ async function ghRun(level, task) {
       notify('GitHub : ' + e.message, { kind: 'err', ms: 0 });
     }
   } finally {
-    ghBusy = false;
-    ghDrain(ok ? 1800 : 1200);
-    ghSyncBtn();
+    if (alive()) {
+      ghBusy = false;
+      ghDrain(ok ? 1800 : 1200);
+      ghSyncBtn();
+    }
   }
 }
 /* Reprend un envoi interrompu (application fermée par Android, réseau revenu) */
 function ghResume() {
   const job = ghJobGet();
   if (ghBusy || document.hidden || !job || !cloudToken.get()) return;
-  ghRun(job.step === 'send' ? 26 : 36, async () => {
+  ghRun(job.step === 'send' ? 26 : 36, async alive => {
     if (job.step === 'send') {
       /* Coupé pendant l'envoi : GitHub a-t-il reçu le code ? */
       const path = '/repos/' + job.owner + '/' + job.name;
@@ -6615,7 +6652,7 @@ function ghResume() {
       job.step = 'check';
       ghJobSet(job);
     }
-    await ghVerify(job);
+    await ghVerify(job, alive);
   });
 }
 async function ghEnablePages(link, branch) {
@@ -6629,14 +6666,20 @@ async function ghEnablePages(link, branch) {
 }
 /* Bouton GitHub : envoie le code final dans index.html du dépôt lié, puis attend que l'adresse GitHub Pages serve la nouvelle version */
 async function ghPagesPush() {
-  if (ghBusy) return;
+  /* Pendant l'envoi lui-même, un appui est ignoré. Pendant la simple vérification, un nouveau code peut partir. */
+  const prev = ghBusy ? ghJobGet() : null;
+  if (ghBusy && !(prev && prev.step === 'check')) return;
   if (!cloudToken.get()) { openGhDlg(); return; }
   const link = ghLinkGet(projects.cur);
   if (!link) { openGhDlg(); return; }
   const code = stripMarks($('src').value);
   if (!code.trim()) { notify('Aucun code à envoyer', { kind: 'err' }); return; }
+  if (prev && prev.owner === link.owner && prev.name === link.name && prev.sig === ghSig(code)) {
+    notify('Ce code est déjà envoyé : mise en ligne en cours…', { kind: 'ok', ms: 3000, key: 'ghjob' });
+    return;
+  }
   ghJobSet(null);
-  await ghRun(6, async () => {
+  await ghRun(6, async alive => {
     const repoPath = '/repos/' + link.owner + '/' + link.name;
     const rp = await ghSteady(() => ghReq('GET', repoPath));
     if (rp.status === 404) throw new Error('Dépôt « ' + link.owner + '/' + link.name + ' » introuvable : relie-en un autre (appui long sur GitHub).');
@@ -6655,7 +6698,7 @@ async function ghPagesPush() {
       owner: link.owner, name: link.name, branch: branch, file: file,
       url: pagesOn ? (pg.data.html_url || ('https://' + link.owner + '.github.io/' + link.name + '/')) : '',
       build: !same && pagesOn && pg.data.build_type !== 'workflow',
-      same: same, sig: ghSig(code), commit: '', step: 'send', at: Date.now()
+      same: same, sig: ghSig(code), commit: '', step: 'send', at: Date.now(), spent: 0
     };
     if (!same) {
       ghFill(26);
@@ -6665,7 +6708,7 @@ async function ghPagesPush() {
     job.step = 'check';
     ghJobSet(job);
     ghFill(36);
-    await ghVerify(job);
+    await ghVerify(job, alive);
   });
 }
 /* Appui court : envoyer (ou choisir le dépôt la première fois). Appui long : changer de dépôt. */
